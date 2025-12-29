@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Calendar, Clock, MapPin, Users, Search, Filter, Trash2, Edit2, Send } from 'lucide-react';
+import { Calendar, Clock, MapPin, Users, Search, Filter, Trash2, Edit2, Send, Palette } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogTrigger,
@@ -198,22 +198,22 @@ export default function EventsPage() {
 
   return (
     <div className="section-frame space-y-10 lg:space-y-14 animate-fade-up-soft">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="flex flex-col gap-4 sm:gap-6">
         <div className="space-y-2">
           <div className="accent-bar-gold">
-            <h1 className="text-4xl md:text-5xl font-bold text-royal-navy font-playfair-display leading-tight tracking-tight">Your Events</h1>
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-bold text-royal-navy font-playfair-display leading-tight tracking-tight">Your Events</h1>
           </div>
-          <p className="text-slate-gray font-inter text-base md:text-lg">Manage all your celebration events in one place</p>
+          <p className="text-slate-gray font-inter text-sm sm:text-base md:text-lg">Manage all your celebration events in one place</p>
         </div>
-        <div className="flex gap-3 pt-2">
-          <Link href="/dashboard/events/templates">
-            <Button variant="outline" className="btn-outline-gold font-inter font-medium rounded-lg px-5 py-2.5">
+        <div className="flex flex-col sm:flex-row gap-2 sm:gap-3">
+          <Link href="/dashboard/events/templates" className="flex-1 sm:flex-none">
+            <Button variant="outline" className="btn-outline-gold font-inter font-medium rounded-lg px-5 py-2.5 w-full sm:w-auto">
               <Calendar className="mr-2 h-4 w-4" />
               Templates
             </Button>
           </Link>
-          <Link href="/dashboard/events/new">
-            <Button className="btn-gradient-primary font-inter font-semibold tracking-wide rounded-lg px-6 py-2.5">
+          <Link href="/dashboard/events/new" className="flex-1 sm:flex-none">
+            <Button className="btn-gradient-primary font-inter font-semibold tracking-wide rounded-lg px-6 py-2.5 w-full sm:w-auto">
               <Calendar className="mr-2 h-4 w-4" />
               Create New Event
             </Button>
@@ -222,13 +222,13 @@ export default function EventsPage() {
       </div>
 
       {/* Search and Filter */}
-      <div className="flex flex-col md:flex-row gap-4">
+      <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
         <div className="relative flex-grow">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-gray h-4 w-4" />
-          <Input placeholder="Search events..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 input-elevated h-12 rounded-lg" />
+          <Input placeholder="Search events..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} className="pl-10 input-elevated h-11 sm:h-12 rounded-lg" />
         </div>
         <Select value={eventType} onValueChange={(value) => setEventType(value as EventType)}>
-          <SelectTrigger className="w-[180px] input-elevated h-12 rounded-lg font-inter text-sm">
+          <SelectTrigger className="w-full sm:w-[180px] input-elevated h-11 sm:h-12 rounded-lg font-inter text-sm">
             <Filter className="mr-2 h-4 w-4" />
             <SelectValue placeholder="Filter by type" />
           </SelectTrigger>
@@ -296,7 +296,7 @@ export default function EventsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {filteredEvents.map((event) => (
             <Card key={event.id} className="col-span-1 wedding-elevated-card group transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5">
               <CardHeader>
@@ -341,17 +341,25 @@ export default function EventsPage() {
                     </div>
                   )}
                 </div>
-                <div className="flex justify-between items-center pt-4 border-t">
-                  <Link href={`/dashboard/events/${event.id}/edit`}>
-                    <Button variant="outline" size="sm" className="btn-outline-gold font-inter text-xs px-4 py-2 h-auto">
-                      <Edit2 className="mr-2 h-4 w-4" />
-                      Edit
-                    </Button>
-                  </Link>
+                <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-4 border-t">
+                  <div className="flex gap-2">
+                    <Link href={`/dashboard/events/${event.id}/edit`} className="flex-1 sm:flex-none">
+                      <Button variant="outline" size="sm" className="btn-outline-gold font-inter text-xs px-3 py-2 h-auto w-full">
+                        <Edit2 className="mr-1.5 h-3.5 w-3.5" />
+                        Edit
+                      </Button>
+                    </Link>
+                    <Link href={`/dashboard/events/${event.id}/branding`} className="flex-1 sm:flex-none">
+                      <Button variant="outline" size="sm" className="btn-outline-gold font-inter text-xs px-3 py-2 h-auto w-full">
+                        <Palette className="mr-1.5 h-3.5 w-3.5" />
+                        Branding
+                      </Button>
+                    </Link>
+                  </div>
                   {(!event.guests || event.guests.length === 0) ? (
-                    <Link href={`/dashboard/guests?eventId=${event.id}`}>
-                      <Button variant="outline" size="sm" className="btn-outline-gold font-inter font-medium text-xs px-5 py-2 h-auto">
-                        <Users className="mr-2 h-4 w-4" />
+                    <Link href={`/dashboard/guests?eventId=${event.id}`} className="flex-1 sm:flex-none">
+                      <Button variant="outline" size="sm" className="btn-outline-gold font-inter font-medium text-xs px-4 py-2 h-auto w-full">
+                        <Users className="mr-1.5 h-3.5 w-3.5" />
                         Add Guests
                       </Button>
                     </Link>
@@ -361,9 +369,9 @@ export default function EventsPage() {
                       size="sm" 
                       onClick={() => handleSendInvitations(event.id)} 
                       disabled={sendingStatus[event.id] === 'sending'} 
-                      className="btn-gradient-primary font-inter font-medium text-xs px-5 py-2 h-auto disabled:opacity-70"
+                      className="btn-gradient-primary font-inter font-medium text-xs px-4 py-2 h-auto disabled:opacity-70 flex-1 sm:flex-none w-full sm:w-auto"
                     >
-                      <Send className="mr-2 h-4 w-4" />
+                      <Send className="mr-1.5 h-3.5 w-3.5" />
                       {sendingStatus[event.id] === 'sending' ? 'Sending...' : 'Send Invites'}
                     </Button>
                   )}

@@ -2,9 +2,9 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { generateQRCodeDataURL } from '@/lib/qr-code';
-import { sendEmail } from '@/lib/resend';
-import { format } from 'date-fns';
+import { sendEventEmail } from '@/lib/send-event-email';
+import { resolveEventBranding } from '@/lib/resolve-event-branding';
+import { format, addDays } from 'date-fns';
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -34,6 +34,11 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: 'No guests have been added to this event yet. Please add guests before sending invitations.' }, { status: 400 });
     }
 
+    // Format event details
+    const eventDate = format(new Date(event.date), 'EEEE, MMMM d, yyyy');
+    const eventTime = event.time || '12:00 PM';
+    const rsvpDate = format(addDays(new Date(event.date), -7), 'MMMM d, yyyy');
+
     let sentCount = 0;
     let failedCount = 0;
     const failedEmails: { email: string; error: string }[] = [];
@@ -49,39 +54,34 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
         const token = invite.qrCode?.includes('/')
           ? invite.qrCode.split('/').filter(Boolean).pop() || invite.id
           : invite.qrCode ?? invite.id;
-  const rsvpLink = `${process.env.NEXT_PUBLIC_APP_URL}/rsvp/${token}`;
-  const smartLink = `${process.env.NEXT_PUBLIC_APP_URL}/invitation/${token}`;
-  const qrCodeDataURL = await generateQRCodeDataURL(smartLink);
+        const rsvpLink = `${process.env.NEXT_PUBLIC_APP_URL}/rsvp/${token}`;
 
-        const emailHtml = `
-          <h1>Hello ${invite.guestName},</h1>
-          <p>You are invited to ${event.title}!</p>
-          <p>Date: ${format(new Date(event.date), 'PPP')}</p>
-          <p>Location: ${event.location}</p>
-          <p>Scan the QR code below for your digital invitation:</p>
-          <img src="${qrCodeDataURL}" alt="QR Code for your invitation" />
-          <p>Or start by confirming here: <a href="${rsvpLink}">${rsvpLink}</a></p>
-          <p>We look forward to celebrating with you!</p>
-          <p>Best regards,</p>
-          <p>The WedVite Team</p>
-        `;
-
-        const emailResult = await sendEmail({
+        // Send email using the template system
+        await sendEventEmail({
+          type: 'invitation',
           to: invite.email,
           subject: `Your Invitation to ${event.title}`,
-          html: emailHtml,
+          baseUrl: process.env.NEXT_PUBLIC_APP_URL || '',
+          branding: resolveEventBranding(event),
+          data: {
+            guestName: invite.guestName,
+            eventTitle: event.title,
+            eventType: event.type || 'other',
+            eventDate,
+            eventTime,
+            eventLocation: event.location,
+            ...(event.description && { eventDescription: event.description }),
+            ...(event.dressCode && { eventDressCode: event.dressCode }),
+            rsvpLink,
+            rsvpDate,
+          },
         });
 
-        if (emailResult.success) {
-          await prisma.invite.update({
-            where: { id: invite.id },
-            data: { sentAt: new Date() },
-          });
-          sentCount++;
-        } else {
-          failedCount++;
-          failedEmails.push({ email: invite.email, error: emailResult.error || 'Unknown email error' });
-        }
+        await prisma.invite.update({
+          where: { id: invite.id },
+          data: { sentAt: new Date() },
+        });
+        sentCount++;
       } catch (emailError: unknown) {
         failedCount++;
         const errorMessage = emailError instanceof Error ? emailError.message : 'An unexpected error occurred during email sending.';

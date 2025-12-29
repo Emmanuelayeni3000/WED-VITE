@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Inter, Playfair_Display, Great_Vibes } from "next/font/google";
 import "./globals.css";
 import NextAuthProvider from "@/components/providers/next-auth-provider";
+import { BrandingProvider } from "@/components/providers/theme-provider";
+import { BrandingLoader } from "@/components/providers/branding-loader";
 import { Toaster } from "@/components/ui/sonner";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
@@ -25,8 +27,11 @@ export default function RootLayout({
         suppressHydrationWarning={true}
       >
         <NextAuthProvider>
-          {children}
-          <Toaster />
+          <BrandingProvider>
+            <BrandingLoader />
+            {children}
+            <Toaster />
+          </BrandingProvider>
         </NextAuthProvider>
       </body>
     </html>

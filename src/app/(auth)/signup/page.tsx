@@ -85,7 +85,7 @@ export default function SignUpPage() {
 
   return (
     <div className="flex min-h-screen flex-col bg-pearl-beige lg:flex-row">
-      <div className="relative h-48 w-full overflow-hidden rounded-b-3xl bg-royal-navy/80 lg:h-auto lg:min-h-screen lg:w-1/2 lg:rounded-none">
+      <div className="relative min-h-[200px] w-full overflow-hidden rounded-b-3xl bg-royal-navy/80 sm:min-h-[280px] lg:h-auto lg:min-h-screen lg:w-1/2 lg:rounded-none">
         <Image
           src="/images/hero1.jpg"
           alt="Elegant wedding celebration"
@@ -93,50 +93,50 @@ export default function SignUpPage() {
           priority
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-royal-navy/80" />
-  <div className="relative z-10 flex h-full w-full flex-col justify-end gap-6 px-6 pb-10 pt-16 text-pure-white sm:px-10 lg:px-14 lg:-translate-y-8">
-          <Link href="/" className="flex items-center gap-3 text-sm font-semibold uppercase tracking-[0.3em] text-gold-foil/80">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-white/10">
-              <Image src="/Elivra-logo.png" alt="Elivra Logo" width={32} height={32} />
+        <div className="absolute inset-0 bg-royal-navy/70" />
+        <div className="relative z-10 flex h-full w-full flex-col justify-between gap-4 px-5 py-6 text-pure-white sm:gap-6 sm:px-8 sm:py-8 lg:justify-end lg:px-14 lg:pb-10 lg:pt-16 lg:-translate-y-8">
+          <Link href="/" className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-gold-foil/90 sm:gap-3 sm:text-sm sm:tracking-[0.3em]">
+            <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-white/10 sm:h-12 sm:w-12">
+              <Image src="/Elivra-logo.png" alt="Elivra Logo" width={28} height={28} className="sm:w-8 sm:h-8" />
             </span>
             Back to home
           </Link>
-          <div className="space-y-4">
-            <h2 className="font-playfair-display text-3xl leading-tight sm:text-4xl lg:text-5xl">
+          <div className="space-y-2 sm:space-y-4">
+            <h2 className="font-playfair-display text-xl leading-tight sm:text-3xl lg:text-4xl xl:text-5xl">
               Create your Elivra account.
             </h2>
-            <p className="max-w-lg text-base text-pure-white/80">
+            <p className="hidden text-sm text-pure-white/80 sm:block sm:max-w-lg sm:text-base">
               Design stunning invitations, manage guest lists, and send seamless reminders with everything built for a flawless celebration.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="flex flex-1 items-center justify-center px-4 py-10 sm:px-6 lg:px-12">
+      <div className="flex flex-1 items-start justify-center px-4 py-6 sm:items-center sm:py-10 sm:px-6 lg:px-12">
         <Card className="w-full max-w-md bg-white/90 shadow-stats-card backdrop-blur">
-          <CardHeader className="space-y-3 text-center">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-pearl-beige">
+          <CardHeader className="space-y-2 px-4 pt-5 pb-2 text-center sm:space-y-3 sm:px-6 sm:pt-6 sm:pb-4">
+            <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-pearl-beige sm:h-14 sm:w-14">
               <Image
                 src="/Elivra-logo.png"
                 alt="Elivra Logo"
-                width={40}
-                height={40}
-                className="transition-opacity duration-200"
+                width={36}
+                height={36}
+                className="transition-opacity duration-200 sm:w-10 sm:h-10"
                 priority
               />
             </div>
-            <div className="space-y-2">
-              <CardTitle className="font-playfair-display text-3xl text-[#1D3557]">Sign Up</CardTitle>
-              <CardDescription className="text-sm text-slate-gray">
+            <div className="space-y-1 sm:space-y-2">
+              <CardTitle className="font-playfair-display text-2xl text-[#1D3557] sm:text-3xl">Sign Up</CardTitle>
+              <CardDescription className="text-xs text-slate-gray sm:text-sm">
                 Create an account to start planning your Event.
               </CardDescription>
             </div>
           </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                <div className="grid gap-2">
-                  <Label htmlFor="firstName" className="text-royal-navy font-inter">First Name</Label>
+          <CardContent className="px-4 pb-5 sm:px-6 sm:pb-6">
+            <form onSubmit={handleSubmit(onSubmit)} className="space-y-4 sm:space-y-6">
+              <div className="grid grid-cols-2 gap-3 sm:gap-4">
+                <div className="grid gap-1.5 sm:gap-2">
+                  <Label htmlFor="firstName" className="text-royal-navy font-inter text-sm">First Name</Label>
                   <Input
                     id="firstName"
                     type="text"
@@ -145,10 +145,10 @@ export default function SignUpPage() {
                     disabled={isSubmitting}
                     className="wedding-input"
                   />
-                  {errors.firstName && <p className="text-sm text-blush font-inter">{errors.firstName.message}</p>}
+                  {errors.firstName && <p className="text-xs text-blush font-inter">{errors.firstName.message}</p>}
                 </div>
-                <div className="grid gap-2">
-                  <Label htmlFor="lastName" className="text-royal-navy font-inter">Last Name</Label>
+                <div className="grid gap-1.5 sm:gap-2">
+                  <Label htmlFor="lastName" className="text-royal-navy font-inter text-sm">Last Name</Label>
                   <Input
                     id="lastName"
                     type="text"
@@ -157,11 +157,11 @@ export default function SignUpPage() {
                     disabled={isSubmitting}
                     className="wedding-input"
                   />
-                  {errors.lastName && <p className="text-sm text-blush font-inter">{errors.lastName.message}</p>}
+                  {errors.lastName && <p className="text-xs text-blush font-inter">{errors.lastName.message}</p>}
                 </div>
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="email" className="text-royal-navy font-inter">Email</Label>
+              <div className="grid gap-1.5 sm:gap-2">
+                <Label htmlFor="email" className="text-royal-navy font-inter text-sm">Email</Label>
                 <Input
                   id="email"
                   type="email"
@@ -170,10 +170,10 @@ export default function SignUpPage() {
                   disabled={isSubmitting}
                   className="wedding-input"
                 />
-                {errors.email && <p className="text-sm text-blush font-inter">{errors.email.message}</p>}
+                {errors.email && <p className="text-xs text-blush font-inter sm:text-sm">{errors.email.message}</p>}
               </div>
-              <div className="grid gap-2">
-                <Label htmlFor="password" className="text-royal-navy font-inter">Password</Label>
+              <div className="grid gap-1.5 sm:gap-2">
+                <Label htmlFor="password" className="text-royal-navy font-inter text-sm">Password</Label>
                 <div className="relative">
                   <Input
                     id="password"
@@ -191,7 +191,7 @@ export default function SignUpPage() {
                     {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
                   </button>
                 </div>
-                {errors.password && <p className="text-sm text-blush font-inter">{errors.password.message}</p>}
+                {errors.password && <p className="text-xs text-blush font-inter sm:text-sm">{errors.password.message}</p>}
               </div>
               {error && (
                 <div className="rounded-md border border-red-200 bg-red-50 p-3">

@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { sendEventEmail } from '@/lib/send-event-email';
+import { resolveEventBranding } from '@/lib/resolve-event-branding';
 
 // POST /api/invites/send-bulk
 // Body: { eventId: string, guestIds: string[], message?: string }
@@ -13,7 +14,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-  const { eventId, guestIds } = await request.json();
+    const { eventId, guestIds } = await request.json();
 
     if (!eventId || !Array.isArray(guestIds) || guestIds.length === 0) {
       return NextResponse.json({ error: 'Invalid payload' }, { status: 400 });
@@ -58,14 +59,17 @@ export async function POST(request: NextRequest) {
           to: invite.email, // non-null after guard
           subject: `You're Invited: ${event.title}`,
           baseUrl: process.env.NEXT_PUBLIC_APP_URL as string,
+          branding: resolveEventBranding(event),
           data: {
             guestName: invite.guestName,
             eventTitle: event.title,
+            eventType: event.type,
             eventDate: new Date(event.date).toLocaleDateString('en-US', {
               weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
             }),
             eventTime: event.time || '',
             eventLocation: event.location,
+            eventDressCode: event.dressCode || '',
             rsvpLink: inviteLink,
             rsvpDate: new Date(event.date).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
           }
@@ -79,10 +83,10 @@ export async function POST(request: NextRequest) {
           });
         }
 
-  results.push({ id: invite.id, email: invite.email, status: 'sent' });
+        results.push({ id: invite.id, email: invite.email, status: 'sent' });
       } catch (e) {
         console.error('Failed sending invite', invite.id, e);
-  results.push({ id: invite.id, email: invite.email || '(missing)', status: 'failed', error: e instanceof Error ? e.message : 'Unknown error' });
+        results.push({ id: invite.id, email: invite.email || '(missing)', status: 'failed', error: e instanceof Error ? e.message : 'Unknown error' });
       }
     }
 

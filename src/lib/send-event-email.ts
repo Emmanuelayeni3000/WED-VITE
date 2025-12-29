@@ -1,6 +1,18 @@
 import { resend } from './resend';
 import { generateQRCodeDataURL } from './qr-code';
-import { getEmailTemplate } from './email-templates';
+import { getEmailTemplate, BrandingColors } from './email-templates';
+
+// Convert base64 data URL to Buffer for email attachment
+function dataURLToBuffer(dataURL: string): { buffer: Buffer; mimeType: string } {
+  const matches = dataURL.match(/^data:(.+);base64,(.+)$/);
+  if (!matches || !matches[1] || !matches[2]) {
+    throw new Error('Invalid data URL');
+  }
+  return {
+    mimeType: matches[1],
+    buffer: Buffer.from(matches[2], 'base64'),
+  };
+}
 
 export type EmailType =
   | 'invitation'
@@ -14,6 +26,7 @@ interface SendEventEmailProps {
   to: string;
   subject: string;
   baseUrl: string; // Added baseUrl
+  branding?: BrandingColors; // Event branding colors
   data: {
     guestName: string;
     eventTitle: string;
@@ -36,23 +49,40 @@ interface SendEventEmailProps {
   };
 }
 
-export async function sendEventEmail({ type, to, subject, baseUrl, data }: SendEventEmailProps) {
+export async function sendEventEmail({ type, to, subject, baseUrl, branding, data }: SendEventEmailProps) {
   try {
+    console.log(`[sendEventEmail] Sending ${type} email to ${to}`);
+    console.log('[sendEventEmail] Branding data:', JSON.stringify(branding, null, 2));
+
     switch (type) {
       case 'invitation':
         if (!data.rsvpLink || !data.eventDate || !data.eventLocation || !data.eventTime || !data.rsvpDate) throw new Error('RSVP link, event date, time, location, and RSVP date are required for invitation emails');
-        
+
         // Extract token from RSVP link to create invitation link
         const token = data.rsvpLink?.split('/rsvp/')[1] || '';
         const invitationLink = `${baseUrl}/invitation/${token}`;
-        
+
         // Generate QR code for the smart invitation link
         const qrCodeDataURL = await generateQRCodeDataURL(invitationLink, 140);
         console.log('🔍 QR Code generated:', qrCodeDataURL ? 'Success' : 'Failed');
         console.log('🔍 QR Code length:', qrCodeDataURL?.length || 0);
-        
+
+        // Convert QR code to buffer for CID attachment (most reliable for email clients)
+        const qrCodeCID = 'qr-code-image';
+        const { buffer: qrBuffer } = dataURLToBuffer(qrCodeDataURL);
+
         // Determine which template to use based on event type
-        const templateName = data.eventType === 'burial' || data.eventType === 'funeral' ? 'burial-invitation' : 'event-invitation';
+        const templateMap: Record<string, string> = {
+          wedding: 'wedding-invitation',
+          birthday: 'birthday-invitation',
+          corporate: 'corporate-invitation',
+          graduation: 'graduation-invitation',
+          anniversary: 'anniversary-invitation',
+          baby_shower: 'baby-shower-invitation',
+          funeral: 'burial-invitation',
+          burial: 'burial-invitation',
+        };
+        const templateName = templateMap[data.eventType || ''] || 'event-invitation';
 
         const templateData: Record<string, string> = {
           'Guest Name': data.guestName,
@@ -63,22 +93,29 @@ export async function sendEventEmail({ type, to, subject, baseUrl, data }: SendE
           'RSVP Date': data.rsvpDate,
           'RSVP Link': data.rsvpLink,
           'Invitation Link': data.rsvpLink, // Use RSVP link for email button
-          'QR Code': qrCodeDataURL, // QR code uses smart link
+          'QR Code': `cid:${qrCodeCID}`, // Use CID reference for email attachment
         };
-        
+
         // Add dress code if provided
         if (data.eventDressCode) {
           templateData['Event Dress Code'] = data.eventDressCode;
         }
-        
-        const invitationHtml = getEmailTemplate(templateName, templateData, baseUrl);
-        
+
+        const invitationHtml = getEmailTemplate(templateName, templateData, baseUrl, branding);
+
         console.log('🔍 Template contains QR Code:', invitationHtml.includes('[QR Code]') ? 'Not replaced' : 'Replaced');
         await resend.emails.send({
           from: `Elivra <${process.env.RESEND_FROM_EMAIL}>`,
           to: [to],
           subject,
           html: invitationHtml,
+          attachments: [
+            {
+              filename: 'qr-code.png',
+              content: qrBuffer,
+              contentId: qrCodeCID,
+            },
+          ],
         });
         break;
 
@@ -90,7 +127,7 @@ export async function sendEventEmail({ type, to, subject, baseUrl, data }: SendE
           'Event Date': data.eventDate,
           'Event Location': data.eventLocation,
           'Response': data.response,
-        }, baseUrl); // Pass baseUrl here
+        }, baseUrl, branding);
         await resend.emails.send({
           from: `Elivra <${process.env.RESEND_FROM_EMAIL}>`,
           to: [to],
@@ -106,7 +143,7 @@ export async function sendEventEmail({ type, to, subject, baseUrl, data }: SendE
           'Event Title': data.eventTitle,
           'Event Date': data.eventDate,
           'Event Location': data.eventLocation,
-        }, baseUrl); // Pass baseUrl here
+        }, baseUrl, branding);
         await resend.emails.send({
           from: `Elivra <${process.env.RESEND_FROM_EMAIL}>`,
           to: [to],
@@ -123,7 +160,7 @@ export async function sendEventEmail({ type, to, subject, baseUrl, data }: SendE
           'Response': data.response,
           'Guest Count': data.guestCount ? data.guestCount.toString() : 'N/A',
           'Message': data.message || 'N/A',
-        }, baseUrl); // Pass baseUrl here
+        }, baseUrl, branding);
         await resend.emails.send({
           from: `Elivra <${process.env.RESEND_FROM_EMAIL}>`,
           to: [to],
@@ -147,7 +184,7 @@ export async function sendEventEmail({ type, to, subject, baseUrl, data }: SendE
           'Companion Invite Link': data.companionInviteLink,
         };
 
-        const companionHtml = getEmailTemplate('companion-invite', companionTemplateData, baseUrl);
+        const companionHtml = getEmailTemplate('companion-invite', companionTemplateData, baseUrl, branding);
         await resend.emails.send({
           from: `Elivra <${process.env.RESEND_FROM_EMAIL}>`,
           to: [to],

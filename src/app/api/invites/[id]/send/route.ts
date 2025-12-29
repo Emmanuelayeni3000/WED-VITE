@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServerSession } from 'next-auth';
-import { generateQRCodeDataURL } from '@/lib/qr-code';
-import { sendEmail } from '@/lib/resend';
+import { authOptions } from '@/lib/auth';
+import { sendEventEmail } from '@/lib/send-event-email';
+import { resolveEventBranding } from '@/lib/resolve-event-branding';
+import { format, addDays } from 'date-fns';
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   try {
-    const session = await getServerSession();
+    const session = await getServerSession(authOptions);
     if (!session || !session.user || !session.user.id) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -34,35 +36,34 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: 'Guest email not provided for this invitation' }, { status: 400 });
     }
 
-  // Build links: button should go to RSVP, QR should use smart invitation router
-  const rsvpLink = `${process.env.NEXT_PUBLIC_APP_URL}/rsvp/${invite.qrCode}`;
-  const smartLink = `${process.env.NEXT_PUBLIC_APP_URL}/invitation/${invite.qrCode}`;
-  const qrCodeDataURL = await generateQRCodeDataURL(smartLink);
+    // Build RSVP link
+    const rsvpLink = `${process.env.NEXT_PUBLIC_APP_URL}/rsvp/${invite.qrCode}`;
 
-    // Compose email HTML
-    const emailHtml = `
-      <h1>Hello ${invite.guestName},</h1>
-      <p>You are invited to ${invite.event.title}!</p>
-      <p>Date: ${new Date(invite.event.date).toLocaleDateString()}</p>
-      <p>Location: ${invite.event.location}</p>
-      <p>Please RSVP by [RSVP Date - TODO]</p>
-  <img src="${qrCodeDataURL}" alt="QR Code for your invitation" />
-  <p>Respond here: <a href="${rsvpLink}">${rsvpLink}</a></p>
-      <p>We look forward to celebrating with you!</p>
-      <p>Best regards,</p>
-      <p>The WedVite Team</p>
-    `;
+    // Format event details
+    const eventDate = format(new Date(invite.event.date), 'EEEE, MMMM d, yyyy');
+    const eventTime = invite.event.time || '12:00 PM';
+    const rsvpDate = format(addDays(new Date(invite.event.date), -7), 'MMMM d, yyyy');
 
-    // Send email
-    const emailResult = await sendEmail({
+    // Send email using the template system
+    await sendEventEmail({
+      type: 'invitation',
       to: invite.email,
       subject: `Your Invitation to ${invite.event.title}`,
-      html: emailHtml,
+      baseUrl: process.env.NEXT_PUBLIC_APP_URL || '',
+      branding: resolveEventBranding(invite.event),
+      data: {
+        guestName: invite.guestName,
+        eventTitle: invite.event.title,
+        eventType: invite.event.type || 'other',
+        eventDate,
+        eventTime,
+        eventLocation: invite.event.location,
+        ...(invite.event.description && { eventDescription: invite.event.description }),
+        ...(invite.event.dressCode && { eventDressCode: invite.event.dressCode }),
+        rsvpLink,
+        rsvpDate,
+      },
     });
-
-    if (!emailResult.success) {
-      return NextResponse.json({ error: emailResult.error || 'Failed to send email' }, { status: 500 });
-    }
 
     // Update invite status (e.g., sentAt timestamp)
     await prisma.invite.update({

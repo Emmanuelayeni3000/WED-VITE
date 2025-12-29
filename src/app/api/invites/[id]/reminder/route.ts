@@ -48,6 +48,13 @@ export async function POST(
         to: invite.email || '',
         subject: `Reminder: ${invite.event.title} - Please RSVP`,
         baseUrl: process.env.NEXTAUTH_URL || 'http://localhost:3000',
+        branding: {
+          primary: invite.event.brandPrimary,
+          secondary: invite.event.brandSecondary,
+          accent: invite.event.brandAccent,
+          text: invite.event.brandText,
+          background: invite.event.brandBg,
+        },
         data: {
           guestName: invite.guestName,
           eventTitle: invite.event.title,

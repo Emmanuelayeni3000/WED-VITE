@@ -7,7 +7,7 @@ import { authOptions } from '@/lib/auth';
 // Define a schema for input validation
 const createEventSchema = z.object({
   title: z.string().min(1, 'Event title is required'),
-  type: z.enum(['wedding', 'reception', 'shower', 'rehearsal', 'other']).default('wedding'),
+  type: z.enum(['wedding', 'birthday', 'anniversary', 'baby-shower', 'burial', 'corporate', 'graduation', 'reception', 'shower', 'rehearsal', 'other']).default('wedding'),
   customType: z.string().optional(),
   date: z.string().min(1, 'Event date is required'),
   time: z.string().optional(),
@@ -16,6 +16,7 @@ const createEventSchema = z.object({
   hashtag: z.string().optional(),
   capacity: z.number().optional(),
   dressCode: z.string().optional(),
+  emailTemplate: z.enum(['wedding', 'birthday', 'anniversary', 'baby-shower', 'burial', 'corporate', 'graduation', 'event']).optional(),
 }).refine((data) => {
   if (data.type === 'other' && (!data.customType || data.customType.trim() === '')) {
     return false;
@@ -50,6 +51,11 @@ export async function GET(request: Request) {
       orderBy: {
         date: 'desc',
       },
+      include: {
+        _count: {
+          select: { invites: true }
+        }
+      },
       ...(take && { take }),
     });
 
@@ -74,7 +80,7 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { title, type, customType, date, time, location, description, hashtag, capacity, dressCode } = createEventSchema.parse(body);
+    const { title, type, customType, date, time, location, description, hashtag, capacity, dressCode, emailTemplate } = createEventSchema.parse(body);
 
     // Get the first available template
     let defaultTemplate = await prisma.template.findFirst({
@@ -119,6 +125,7 @@ export async function POST(request: Request) {
         hashtag: hashtag || null,
         guestLimit: capacity || null,
         dressCode: dressCode || null,
+        emailTemplate: type === 'other' ? (emailTemplate || null) : null,
         userId: session.user.id,
         templateId: defaultTemplate.id,
       },

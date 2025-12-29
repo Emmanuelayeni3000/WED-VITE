@@ -6,24 +6,64 @@ generator client {
 }
 
 datasource db {
-  provider  = "postgresql"
-  url       = env("DATABASE_URL")
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 model User {
-  id        String   @id @default(uuid())
-  email     String   @unique
-  password  String
-  name      String?
+  id            String    @id @default(uuid())
+  email         String    @unique
+  password      String
+  name          String?
   emailVerified DateTime?
+  avatarUrl     String?
+  phone         String?
+  timezone      String?   @default("UTC")
+  locale        String?   @default("en")
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  // Relations
+  events             Event[]
+  verificationTokens EmailVerificationToken[]
+  settings           UserSettings?
+
+  @@map("users")
+}
+
+model UserSettings {
+  id     String @id @default(uuid())
+  userId String @unique
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Notification Preferences
+  emailNotifications Boolean @default(true)
+  rsvpAlerts         Boolean @default(true)
+  reminderAlerts     Boolean @default(true)
+  marketingEmails    Boolean @default(false)
+  weeklyDigest       Boolean @default(true)
+
+  // Event Defaults
+  defaultGuestLimit   Int?    @default(100)
+  defaultTemplateId   String?
+  defaultReminderDays Json? // e.g., [7, 3, 1] days before event
+  autoSendReminders   Boolean @default(true)
+
+  // UI Preferences
+  dashboardLayout  String? @default("grid") // "grid" | "list"
+  sidebarCollapsed Boolean @default(false)
+  theme            String? @default("system") // "light" | "dark" | "system"
+  uiPreferences    Json? // { defaultPalette: string | null, customColors: { primary, secondary, accent, text, background } | null }
+
+  // Security
+  twoFactorEnabled Boolean @default(false)
+  twoFactorSecret  String?
+  sessionTimeout   Int?    @default(30) // minutes
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  
-  // Relations
-  events Event[]
-  verificationTokens EmailVerificationToken[]
-  
-  @@map("users")
+
+  @@map("user_settings")
 }
 
 model Event {
@@ -34,22 +74,43 @@ model Event {
   time        String?
   location    String
   description String?
-  hashtag     String?  // Wedding hashtag like #TobiMart2025
-  guestLimit  Int?     // Maximum number of guests for this event
-  dressCode   String?  // Dress code colour for the event
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  
+  hashtag     String? // Wedding hashtag like #TobiMart2025
+  guestLimit  Int? // Maximum number of guests for this event
+  dressCode   String? // Dress code colour for the event
+  emailTemplate String? // Template style for custom events: 'wedding', 'birthday', 'anniversary', 'baby-shower', 'burial', 'corporate', 'graduation', 'event'
+
+  // Branding (colors)
+  brandPrimary   String? // e.g., "#0b5fff"
+  brandSecondary String? // e.g., "#6366f1"
+  brandAccent    String? // e.g., "#ffd700"
+  brandText      String? // e.g., "#0b2540"
+  brandBg        String? // e.g., "#ffffff"
+  paletteName    String? // e.g., "elegant-gold"
+
+  // Event-specific settings
+  rsvpDeadline       DateTime?
+  allowPlusOne       Boolean   @default(true)
+  requireDietaryInfo Boolean   @default(false)
+  showGuestCount     Boolean   @default(true)
+  customMessage      String? // Custom message for invite page
+
+  // Table settings
+  defaultTableCapacity Int @default(10)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
   // Foreign Keys
   userId     String
   templateId String
-  
+
   // Relations
-  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
-  template Template   @relation(fields: [templateId], references: [id])
-  invites  Invite[]
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  template  Template   @relation(fields: [templateId], references: [id])
+  invites   Invite[]
   reminders Reminder[]
-  
+  tables    Table[]
+
   // Indexes
   @@index([userId])
   @@index([date])
@@ -65,24 +126,50 @@ model Invite {
   sentAt     DateTime?
   viewedAt   DateTime?
   rsvpAt     DateTime?
-  rsvpStatus String?   // 'pending' | 'accepted' | 'declined'
+  rsvpStatus String? // 'pending' | 'accepted' | 'declined'
   guestCount Int? // Added guestCount field
-  guestLimit Int?      // Maximum number of guests this person can invite
+  guestLimit Int? // Maximum number of guests this person can invite (MVP: deprecated, companion disabled)
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
-  
+
+  // Table assignment (nullable - guest can be unassigned)
+  tableId String?
+  table   Table?  @relation(fields: [tableId], references: [id], onDelete: SetNull)
+
   // Foreign Keys
   eventId String
-  
+
   // Relations
-  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  reminders Reminder[]
+  event            Event             @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  reminders        Reminder[]
   companionInvites CompanionInvite[]
-  
+
   // Indexes
   @@index([eventId])
   @@index([email])
+  @@index([tableId])
   @@map("invites")
+}
+
+// Table Seating Management
+model Table {
+  id       String  @id @default(uuid())
+  eventId  String
+  number   Int // Table number (1, 2, 3...)
+  label    String? // Optional label (VIP, Family, Friends, etc.)
+  capacity Int     @default(10)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  event  Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  guests Invite[]
+
+  // No duplicate table numbers per event
+  @@unique([eventId, number])
+  @@index([eventId])
+  @@map("tables")
 }
 
 model CompanionInvite {
@@ -106,13 +193,13 @@ model Template {
   description String?
   thumbnail   String?
   isPremium   Boolean  @default(false)
-  styleConfig Json     // Stores colors, fonts, layout configuration
+  styleConfig Json // Stores colors, fonts, layout configuration
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  
+
   // Relations
   events Event[]
-  
+
   @@map("templates")
 }
 
@@ -131,34 +218,49 @@ model EmailVerificationToken {
 }
 
 model RSVP {
-  id        String   @id @default(uuid())
-  inviteId  String   @unique
-  response  String   // 'accepted' | 'declined'
-  message   String?
+  id         String   @id @default(uuid())
+  inviteId   String   @unique
+  response   String // 'accepted' | 'declined'
+  message    String?
   dietaryReq String?
-  plusOne   Boolean  @default(false)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @default(now()) @updatedAt
-  
+  plusOne    Boolean  @default(false)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @default(now()) @updatedAt
+
   @@map("rsvps")
 }
 
 model Reminder {
   id        String   @id @default(uuid())
-  inviteId  String   // Changed from guestId to inviteId
+  inviteId  String // Changed from guestId to inviteId
   eventId   String
-  type      String   // 'general', 'rsvp', 'deadline', 'final'
+  type      String // 'general', 'rsvp', 'deadline', 'final'
   message   String
   sentAt    DateTime @default(now())
   status    String   @default("sent") // 'sent', 'failed', 'delivered'
   createdAt DateTime @default(now())
   updatedAt DateTime @default(now()) @updatedAt
-  
+
   // Relations
-  invite    Invite   @relation(fields: [inviteId], references: [id], onDelete: Cascade)
-  event     Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
-  
+  invite Invite @relation(fields: [inviteId], references: [id], onDelete: Cascade)
+  event  Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
   @@index([inviteId])
   @@index([eventId])
   @@map("reminders")
+}
+
+model NotificationLog {
+  id       String   @id @default(uuid())
+  userId   String
+  eventId  String?
+  type     String // "rsvp" | "reminder" | "system" | "marketing"
+  channel  String // "email" | "push" | "sms"
+  status   String // "sent" | "delivered" | "failed" | "bounced"
+  metadata Json?
+  sentAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([eventId])
+  @@map("notification_logs")
 }

@@ -14,9 +14,11 @@ import {
   Mail, 
   Filter,
   Search,
-  Download,
-  Bell
+  Bell,
+  FileText
 } from 'lucide-react';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 import {
   Select,
   SelectContent,
@@ -51,6 +53,11 @@ interface Guest {
   rsvpStatus?: string;
   sentAt?: string;
   viewedAt?: string;
+  table?: {
+    id: string;
+    number: number;
+    label: string | null;
+  } | null;
 }
 
 // --- Added status normalization mapping ---
@@ -150,23 +157,85 @@ export default function BulkInvitationsPage() {
     setSelectedGuests(prev => prev.includes(guestId) ? prev.filter(id => id !== guestId) : [...prev, guestId]);
   };
 
-  // --- Export handler ---
+  // --- PDF Export handler ---
   const handleExport = async () => {
     if (!selectedEvent) return;
+    
     try {
-      const res = await fetch(`/api/invites/export?eventId=${selectedEvent}`);
-      if (!res.ok) throw new Error('Export failed');
-      const blob = await res.blob();
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'guest-invites.csv';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      toast.success('Export started');
+      // Fetch all guests with table information for the selected event
+      const res = await fetch(`/api/invites?eventId=${selectedEvent}&limit=10000`);
+      if (!res.ok) throw new Error('Failed to fetch guests');
+      const data = await res.json();
+      const allGuests: Guest[] = data.invites || [];
+      
+      if (allGuests.length === 0) {
+        toast.error('No guests to export');
+        return;
+      }
+
+      // Find event title for filename
+      const eventTitle = events.find(e => e.id === selectedEvent)?.title || 'Event';
+      
+      // Create PDF document
+      const doc = new jsPDF();
+      
+      // Add title
+      doc.setFontSize(20);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`Guest List - ${eventTitle}`, 14, 20);
+      
+      // Add export date
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Exported: ${new Date().toLocaleDateString()}`, 14, 28);
+      
+      // Prepare table data
+      const tableData = allGuests.map(guest => {
+        const tableName = guest.table 
+          ? (guest.table.label || `Table ${guest.table.number}`)
+          : 'Unassigned';
+        const rsvpStatus = normalizeStatus(guest.rsvpStatus) || 'Pending';
+        
+        return [
+          guest.guestName || '',
+          tableName,
+          guest.email || '',
+          rsvpStatus
+        ];
+      });
+
+      // Generate table
+      autoTable(doc, {
+        head: [['Name', 'Table', 'Email', 'RSVP Status']],
+        body: tableData,
+        startY: 35,
+        styles: {
+          fontSize: 10,
+          cellPadding: 4,
+        },
+        headStyles: {
+          fillColor: [11, 37, 64], // Brand color
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+        },
+        alternateRowStyles: {
+          fillColor: [245, 247, 250],
+        },
+        columnStyles: {
+          0: { cellWidth: 45 }, // Name
+          1: { cellWidth: 35 }, // Table
+          2: { cellWidth: 60 }, // Email
+          3: { cellWidth: 35 }, // RSVP Status
+        },
+      });
+
+      // Save PDF
+      const fileName = `guest-list-${eventTitle.replace(/[^a-z0-9]+/gi, '-').toLowerCase()}-${new Date().toISOString().slice(0, 10)}.pdf`;
+      doc.save(fileName);
+      
+      toast.success('Guest list exported as PDF');
     } catch (e) {
+      console.error('Export error:', e);
       toast.error(e instanceof Error ? e.message : 'Failed to export');
     }
   };
@@ -239,7 +308,7 @@ export default function BulkInvitationsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10">
         <div className="space-y-2">
           <div className="accent-bar-gold">
-            <h1 className="text-4xl font-bold text-royal-navy font-playfair-display">
+            <h1 className="text-4xl font-bold text-brand font-playfair-display">
               Bulk Invitations
             </h1>
           </div>
@@ -250,8 +319,8 @@ export default function BulkInvitationsPage() {
         
         <div className="flex items-center space-x-4">
           <Button variant="outline" className="flex items-center space-x-2 btn-outline-gold" onClick={handleExport} disabled={!selectedEvent || loading}>
-            <Download className="h-4 w-4" />
-            <span>Export Guest List</span>
+            <FileText className="h-4 w-4" />
+            <span>Export as PDF</span>
           </Button>
         </div>
       </div>
@@ -330,7 +399,7 @@ export default function BulkInvitationsPage() {
                 {guests.length === 0 ? (
                   <div className="text-center py-8">
                     <Users className="h-12 w-12 text-slate-gray mx-auto mb-4" />
-                    <h3 className="text-lg font-medium text-royal-navy mb-2">No Guests Added</h3>
+                    <h3 className="text-lg font-medium text-brand mb-2">No Guests Added</h3>
                     <p className="text-slate-gray mb-4">
                       You need to add guests to this event before you can send invitations.
                     </p>
@@ -347,7 +416,7 @@ export default function BulkInvitationsPage() {
                 ) : selectedGuests.length > 0 ? (
                   <div className="flex flex-col md:flex-row gap-4 items-start md:items-center justify-between">
                     <div className="space-y-1">
-                      <p className="font-medium text-royal-navy">
+                      <p className="font-medium text-brand">
                         {selectedGuests.length} guest{selectedGuests.length !== 1 ? 's' : ''} selected
                       </p>
                       <p className="text-sm text-slate-gray">
@@ -520,7 +589,7 @@ export default function BulkInvitationsPage() {
                           onCheckedChange={() => handleSelectGuest(guest.id)}
                         />
                         <div className="space-y-1">
-                          <p className="font-medium text-royal-navy">{guest.guestName}</p>
+                          <p className="font-medium text-brand">{guest.guestName}</p>
                           <p className="text-sm text-slate-gray">{guest.email}</p>
                         </div>
                       </div>
@@ -582,7 +651,7 @@ export default function BulkInvitationsPage() {
         <Card>
           <CardContent className="text-center py-12">
             <Mail className="h-12 w-12 mx-auto mb-4 text-slate-gray/50" />
-            <h3 className="text-lg font-medium text-royal-navy mb-2">Select an Event</h3>
+            <h3 className="text-lg font-medium text-brand mb-2">Select an Event</h3>
             <p className="text-slate-gray">Choose an event above to start managing invitations</p>
           </CardContent>
         </Card>

@@ -1,230 +1,613 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
   <head>
-    <meta charset="utf-8" />
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Elivra - You&#39;re Joining the Celebration!</title>
-    <style>
-      body {
-        margin: 0;
-        padding: 0;
-        background: #f5f0e6;
-        font-family: 'Inter', Arial, sans-serif;
-        color: #1d3557;
+    <meta name="x-apple-disable-message-reformatting" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>You're Joining the Celebration!</title>
+    <style type="text/css">
+      body,
+      table,
+      td,
+      p,
+      a,
+      li,
+      blockquote {
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
       }
-
-      .container {
-        max-width: 640px;
-        margin: 0 auto;
-        background: #ffffff;
-        border-radius: 18px;
-        overflow: hidden;
-        box-shadow: 0 16px 32px rgba(29, 53, 87, 0.08);
+      table,
+      td {
+        mso-table-lspace: 0pt;
+        mso-table-rspace: 0pt;
       }
-
-      .header {
-        background: linear-gradient(135deg, #1d3557, #2a4a6b);
-        color: #ffffff;
-        text-align: center;
-        padding: 48px 32px;
-      }
-
-      .header h1 {
-        margin: 0;
-        font-family: 'Playfair Display', serif;
-        font-size: 36px;
-        letter-spacing: -0.5px;
-      }
-
-      .header p {
-        margin: 12px 0 0;
-        font-size: 16px;
-        opacity: 0.9;
-      }
-
-      .body {
-        padding: 40px 32px 48px;
-      }
-
-      .intro {
-        font-size: 16px;
-        line-height: 1.65;
-        margin-bottom: 28px;
-      }
-
-      .event-card {
-        background: linear-gradient(135deg, #fdfaf4, #faf3e8);
-        border: 1px solid rgba(201, 163, 104, 0.24);
-        border-radius: 16px;
-        padding: 28px;
-        margin-bottom: 32px;
-      }
-
-      .event-title {
-        font-family: 'Playfair Display', serif;
-        font-size: 26px;
-        margin: 0 0 18px;
-      }
-
-      .detail {
-        display: flex;
-        align-items: flex-start;
-        margin-bottom: 16px;
-      }
-
-      .detail span {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 36px;
-        height: 36px;
-        margin-right: 12px;
-        border-radius: 10px;
-        background: linear-gradient(135deg, #c9a368, #d4b377);
-        color: #ffffff;
-        font-size: 16px;
-      }
-
-      .detail strong {
-        display: block;
-        font-weight: 600;
-      }
-
-      .cta {
-        background: #1d3557;
-        color: #ffffff;
-        border-radius: 14px;
-        padding: 24px 28px;
-        line-height: 1.6;
-        margin-bottom: 28px;
-      }
-
-      .cta p {
-        margin: 0;
-      }
-
-      .personal-message {
-        background: rgba(201, 163, 104, 0.1);
-        border: 1px solid rgba(201, 163, 104, 0.25);
-        border-radius: 14px;
-        padding: 20px 24px;
-        margin-bottom: 28px;
-        font-style: italic;
-        color: #2c2c2c;
-      }
-
-      .personal-message:empty {
-        display: none;
-      }
-
-      .cta-button-wrapper {
-        text-align: center;
-        margin-bottom: 28px;
-      }
-
-      .cta-button {
-        display: inline-block;
-        background: linear-gradient(135deg, #1d3557, #2a4a6b);
-        color: #ffffff !important;
-        padding: 14px 32px;
-        border-radius: 999px;
-        font-weight: 600;
+      img {
+        -ms-interpolation-mode: bicubic;
+        border: 0;
+        height: auto;
+        line-height: 100%;
+        outline: none;
         text-decoration: none;
-        letter-spacing: 0.4px;
-        box-shadow: 0 10px 20px rgba(29, 53, 87, 0.18);
-        transition: transform 0.2s ease, box-shadow 0.2s ease;
       }
-
-      .cta-button:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 14px 24px rgba(29, 53, 87, 0.22);
+      body {
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        background-color: #f5f0e6;
       }
-
-      .footer {
-        text-align: center;
-        font-size: 13px;
-        color: rgba(29, 53, 87, 0.7);
-        padding-top: 16px;
+      a[x-apple-data-detectors] {
+        color: inherit !important;
+        text-decoration: none !important;
       }
-
-      @media (max-width: 600px) {
-        .header {
-          padding: 40px 20px;
+      #outlook a {
+        padding: 0;
+      }
+      .ExternalClass {
+        width: 100%;
+      }
+      .ExternalClass,
+      .ExternalClass p,
+      .ExternalClass span,
+      .ExternalClass font,
+      .ExternalClass td,
+      .ExternalClass div {
+        line-height: 100%;
+      }
+      @media only screen and (max-width: 620px) {
+        .wrapper {
+          width: 100% !important;
+          max-width: 100% !important;
         }
-
-        .body {
-          padding: 32px 20px 40px;
-        }
-
-        .event-card {
-          padding: 24px 20px;
+        .mobile-padding {
+          padding-left: 20px !important;
+          padding-right: 20px !important;
         }
       }
     </style>
   </head>
-  <body>
-    <div class="container">
-      <div class="header">
-        <h1>You&#39;re Invited!</h1>
-        <p>You&#39;ve been added as a special guest by [Primary Guest Name]</p>
-      </div>
-
-      <div class="body">
-        <div class="intro">
-          <p>
-            We&#39;re delighted to let you know that [Primary Guest Name] has included you as their guest for
-            <strong>[Event Title]</strong>. We&#39;d love for you to be part of the celebration!
-          </p>
-          <p>
-            Below are the key details so you can mark your calendar and get ready for a beautiful experience.
-          </p>
-        </div>
-
-        <div class="event-card">
-          <h2 class="event-title">Event Details</h2>
-          <div class="detail">
-            <span>📅</span>
-            <div>
-              <strong>Date</strong>
-              <div>[Event Date]</div>
-            </div>
-          </div>
-          <div class="detail">
-            <span>📍</span>
-            <div>
-              <strong>Location</strong>
-              <div>[Event Location]</div>
-            </div>
-          </div>
-          <div class="detail">
-            <span>⏰</span>
-            <div>
-              <strong>Time</strong>
-              <div>[Event Time]</div>
-            </div>
-          </div>
-        </div>
-
-        <div class="personal-message">[Personal Message]</div>
-
-        <div class="cta-button-wrapper">
-          <a href="[Companion Invite Link]" class="cta-button">View Your Invitation</a>
-        </div>
-
-        <div class="cta">
-          <p>
-            Please coordinate with [Primary Guest Name] if you have any questions or special requests.
-            If you need additional information before the big day, feel free to reply to this email.
-          </p>
-          <p style="margin-top: 16px;">
-            We&#39;re thrilled to have you joining us and can&#39;t wait to celebrate together!
-          </p>
-        </div>
-
-        <div class="footer">
-          Sent with love via Elivra — making every celebration unforgettable.
-        </div>
-      </div>
+  <body style="margin: 0; padding: 0; background-color: [Brand Background]">
+    <div
+      style="
+        display: none;
+        max-height: 0;
+        overflow: hidden;
+        font-size: 1px;
+        line-height: 1px;
+        color: [Brand Background];
+      "
+    >
+      🎉 You're invited as a companion guest! - [Event Title]
     </div>
+
+    <table
+      role="presentation"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      width="100%"
+      style="background-color: [Brand Background]"
+    >
+      <tr>
+        <td align="center" style="padding: 20px 10px">
+          <table
+            role="presentation"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            width="600"
+            class="wrapper"
+            style="
+              max-width: 600px;
+              background-color: #ffffff;
+              border-radius: 16px;
+              overflow: hidden;
+            "
+          >
+            <!-- Top border -->
+            <tr>
+              <td style="height: 4px; background-color: [Brand Secondary]"></td>
+            </tr>
+
+            <!-- Header -->
+            <tr>
+              <td
+                align="center"
+                style="background-color: [Brand Primary]; padding: 45px 40px"
+                class="mobile-padding"
+              >
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                >
+                  <tr>
+                    <td
+                      align="center"
+                      style="padding-bottom: 15px; font-size: 45px"
+                    >
+                      🎉
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center">
+                      <h1
+                        style="
+                          margin: 0;
+                          font-family: Georgia, serif;
+                          font-size: 32px;
+                          font-weight: bold;
+                          color: #ffffff;
+                        "
+                      >
+                        You're Joining Us!
+                      </h1>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center" style="padding-top: 10px">
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 15px;
+                          color: rgba(255, 255, 255, 0.9);
+                        "
+                      >
+                        You've been invited as a companion guest
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Content -->
+            <tr>
+              <td style="padding: 40px" class="mobile-padding">
+                <!-- Invitation message -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                >
+                  <tr>
+                    <td style="padding-bottom: 25px">
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 16px;
+                          line-height: 1.7;
+                          color: #444444;
+                        "
+                      >
+                        Great news!
+                        <strong style="color: [Brand Secondary]"
+                          >[Primary Guest Name]</strong
+                        >
+                        has invited you to join them at a special event. We're
+                        excited to have you celebrate with us!
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Event details box -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                  style="
+                    background-color: #f9f6f1;
+                    border-radius: 12px;
+                    border: 1px solid #e8ddd4;
+                  "
+                >
+                  <tr>
+                    <td style="padding: 28px">
+                      <!-- Event title -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                        width="100%"
+                      >
+                        <tr>
+                          <td
+                            style="
+                              padding-bottom: 20px;
+                              border-bottom: 2px solid [Brand Secondary];
+                            "
+                          >
+                            <h2
+                              style="
+                                margin: 0;
+                                font-family: Georgia, serif;
+                                font-size: 22px;
+                                color: [Brand Primary];
+                                font-weight: bold;
+                              "
+                            >
+                              [Event Title]
+                            </h2>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Date -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                        width="100%"
+                        style="margin-top: 20px"
+                      >
+                        <tr>
+                          <td
+                            width="45"
+                            valign="middle"
+                            style="padding-right: 12px"
+                          >
+                            <table
+                              role="presentation"
+                              cellpadding="0"
+                              cellspacing="0"
+                              border="0"
+                            >
+                              <tr>
+                                <td
+                                  align="center"
+                                  style="
+                                    width: 40px;
+                                    height: 40px;
+                                    background-color: [Brand Secondary];
+                                    border-radius: 10px;
+                                    font-size: 18px;
+                                    line-height: 40px;
+                                  "
+                                >
+                                  📅
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                          <td valign="middle">
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: Arial, sans-serif;
+                                font-size: 15px;
+                                color: [Brand Primary];
+                                font-weight: bold;
+                              "
+                            >
+                              [Event Date]
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Time -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                        width="100%"
+                        style="margin-top: 15px"
+                      >
+                        <tr>
+                          <td
+                            width="45"
+                            valign="middle"
+                            style="padding-right: 12px"
+                          >
+                            <table
+                              role="presentation"
+                              cellpadding="0"
+                              cellspacing="0"
+                              border="0"
+                            >
+                              <tr>
+                                <td
+                                  align="center"
+                                  style="
+                                    width: 40px;
+                                    height: 40px;
+                                    background-color: [Brand Secondary];
+                                    border-radius: 10px;
+                                    font-size: 18px;
+                                    line-height: 40px;
+                                  "
+                                >
+                                  🕐
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                          <td valign="middle">
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: Arial, sans-serif;
+                                font-size: 15px;
+                                color: [Brand Primary];
+                                font-weight: bold;
+                              "
+                            >
+                              [Event Time]
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Location -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                        width="100%"
+                        style="margin-top: 15px"
+                      >
+                        <tr>
+                          <td
+                            width="45"
+                            valign="middle"
+                            style="padding-right: 12px"
+                          >
+                            <table
+                              role="presentation"
+                              cellpadding="0"
+                              cellspacing="0"
+                              border="0"
+                            >
+                              <tr>
+                                <td
+                                  align="center"
+                                  style="
+                                    width: 40px;
+                                    height: 40px;
+                                    background-color: [Brand Secondary];
+                                    border-radius: 10px;
+                                    font-size: 18px;
+                                    line-height: 40px;
+                                  "
+                                >
+                                  📍
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                          <td valign="middle">
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: Arial, sans-serif;
+                                font-size: 15px;
+                                color: [Brand Primary];
+                                font-weight: bold;
+                              "
+                            >
+                              [Event Location]
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Personal message (if any) -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                  style="margin-top: 25px"
+                >
+                  <tr>
+                    <td
+                      style="
+                        background-color: #f0f7ff;
+                        padding: 20px;
+                        border-radius: 10px;
+                        border-left: 4px solid [Brand Secondary];
+                      "
+                    >
+                      <p
+                        style="
+                          margin: 0 0 5px 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 12px;
+                          color: #888888;
+                          text-transform: uppercase;
+                        "
+                      >
+                        Message from [Primary Guest Name]
+                      </p>
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 15px;
+                          color: #444444;
+                          font-style: italic;
+                        "
+                      >
+                        [Personal Message]
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- CTA Button -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                  style="margin-top: 30px"
+                >
+                  <tr>
+                    <td align="center">
+                      <p
+                        style="
+                          margin: 0 0 18px 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 15px;
+                          color: #666666;
+                        "
+                      >
+                        Please confirm your attendance:
+                      </p>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center">
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                      >
+                        <tr>
+                          <td
+                            align="center"
+                            style="
+                              background-color: [Brand Secondary];
+                              border-radius: 50px;
+                            "
+                          >
+                            <a
+                              href="[Companion Invite Link]"
+                              style="
+                                display: inline-block;
+                                background-color: [Brand Secondary];
+                                color: #ffffff;
+                                font-family: Arial, sans-serif;
+                                font-size: 16px;
+                                font-weight: bold;
+                                text-decoration: none;
+                                padding: 16px 40px;
+                                border-radius: 50px;
+                                text-transform: uppercase;
+                                letter-spacing: 0.5px;
+                              "
+                              >RSVP Now</a
+                            >
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Divider -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                  style="margin: 30px 0"
+                >
+                  <tr>
+                    <td style="height: 1px; background-color: #e8ddd4"></td>
+                  </tr>
+                </table>
+
+                <!-- Closing -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                >
+                  <tr>
+                    <td align="center">
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 15px;
+                          line-height: 1.7;
+                          color: #666666;
+                          text-align: center;
+                        "
+                      >
+                        We look forward to celebrating with you!
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td
+                style="
+                  background-color: [Brand Background];
+                  padding: 22px 40px;
+                  border-top: 1px solid #e8ddd4;
+                "
+                class="mobile-padding"
+              >
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                >
+                  <tr>
+                    <td align="center">
+                      <p
+                        style="
+                          margin: 0 0 10px 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 12px;
+                          color: #999999;
+                        "
+                      >
+                        This invitation was sent via Elivra
+                      </p>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center">
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 13px;
+                          color: [Brand Secondary];
+                          font-weight: bold;
+                        "
+                      >
+                        Elivra ✨ Elegant Event Invitations
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>

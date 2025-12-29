@@ -18,7 +18,7 @@ interface Event {
   date: string;
   location: string;
   type: string;
-  guests?: { id: string }[];
+  _count?: { invites: number };
 }
 
 interface DashboardStats {
@@ -116,7 +116,7 @@ export default function DashboardPage() {
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6">
           <div className="space-y-2 min-w-0">
             <div className="accent-bar-gold">
-              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-royal-navy font-playfair-display leading-tight tracking-tight">
+              <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-brand font-playfair-display leading-tight tracking-tight">
                 Celebration Dashboard
               </h1>
             </div>
@@ -125,11 +125,28 @@ export default function DashboardPage() {
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
           {[...Array(3)].map((_, i) => (
-            <Card key={i} className="wedding-elevated-card min-w-0">
-              <CardContent className="p-4 sm:p-6">
+            <Card key={i} className="wedding-elevated-card border-0 shadow-lg bg-gradient-to-br from-white to-pearl-beige/30 min-w-0">
+              <CardHeader className="pb-3 px-4 sm:px-6">
+                <div className="flex items-center justify-between">
+                  <div className="animate-pulse h-3 sm:h-4 bg-gray-200 rounded w-24"></div>
+                  <div className="animate-pulse p-1.5 sm:p-2 bg-gray-100 rounded-lg shrink-0">
+                    <div className="h-3 w-3 sm:h-4 sm:w-4"></div>
+                  </div>
+                </div>
+              </CardHeader>
+              <CardContent className="pt-0 px-4 sm:px-6">
                 <div className="animate-pulse space-y-4">
-                  <div className="h-3 sm:h-4 bg-gray-200 rounded w-1/2"></div>
-                  <div className="h-6 sm:h-8 bg-gray-200 rounded w-1/4"></div>
+                  <div className="flex items-baseline gap-2">
+                    <div className="h-8 sm:h-10 bg-gray-200 rounded w-16"></div>
+                    <div className="h-3 sm:h-4 bg-gray-200 rounded w-12"></div>
+                  </div>
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <div className="h-3 bg-gray-200 rounded w-20"></div>
+                      <div className="h-3 bg-gray-200 rounded w-10"></div>
+                    </div>
+                    <div className="h-2 bg-gray-200 rounded w-full"></div>
+                  </div>
                 </div>
               </CardContent>
             </Card>
@@ -145,7 +162,7 @@ export default function DashboardPage() {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6">
         <div className="space-y-2 min-w-0">
           <div className="accent-bar-gold">
-            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-royal-navy font-playfair-display leading-tight tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-brand font-playfair-display leading-tight tracking-tight">
               Celebration Dashboard
             </h1>
           </div>
@@ -177,21 +194,21 @@ export default function DashboardPage() {
           <CardHeader className="pb-3 px-4 sm:px-6">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xs sm:text-sm font-semibold text-slate-gray uppercase tracking-wide truncate">Total RSVPs</CardTitle>
-              <div className="p-1.5 sm:p-2 bg-royal-navy/10 rounded-lg shrink-0">
-                <Users className="h-3 w-3 sm:h-4 sm:w-4 text-royal-navy" />
+              <div className="p-1.5 sm:p-2 bg-brand/10 rounded-lg shrink-0">
+                <Users className="h-3 w-3 sm:h-4 sm:w-4 text-brand" />
               </div>
             </div>
           </CardHeader>
           <CardContent className="pt-0 px-4 sm:px-6">
             <div className="space-y-3">
               <div className="flex items-baseline gap-2">
-                <p className="text-2xl sm:text-3xl font-bold text-royal-navy">{stats?.totalGuests || 0}</p>
+                <p className="text-2xl sm:text-3xl font-bold text-brand">{stats?.totalGuests || 0}</p>
                 <p className="text-xs sm:text-sm text-slate-gray">guests</p>
               </div>
               <div className="space-y-2">
                 <div className="flex justify-between text-xs">
                   <span className="text-slate-gray">Response Rate</span>
-                  <span className="font-medium text-royal-navy">{stats?.responseRate || 0}%</span>
+                  <span className="font-medium text-brand">{stats?.responseRate || 0}%</span>
                 </div>
                 <Progress 
                   value={stats?.responseRate || 0} 
@@ -202,19 +219,19 @@ export default function DashboardPage() {
           </CardContent>
         </Card>
 
-  <Card className="wedding-elevated-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-br from-white to-gold-foil/5 min-w-0">
+  <Card className="wedding-elevated-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-br from-white to-brand-accent/5 min-w-0">
           <CardHeader className="pb-3 px-4 sm:px-6">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xs sm:text-sm font-semibold text-slate-gray uppercase tracking-wide truncate">RSVP Status</CardTitle>
-              <div className="p-1.5 sm:p-2 bg-gold-foil/10 rounded-lg shrink-0">
-                <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-gold-foil" />
+              <div className="p-1.5 sm:p-2 bg-brand-accent/10 rounded-lg shrink-0">
+                <Clock className="h-3 w-3 sm:h-4 sm:w-4 text-brand-accent" />
               </div>
             </div>
           </CardHeader>
           <CardContent className="pt-0 px-4 sm:px-6">
             <div className="space-y-3 sm:space-y-4">
               <div className="text-center">
-                <p className="text-2xl sm:text-3xl font-bold text-royal-navy">{stats?.rsvpStats.pending || 0}</p>
+                <p className="text-2xl sm:text-3xl font-bold text-brand">{stats?.rsvpStats.pending || 0}</p>
                 <p className="text-xs sm:text-sm text-slate-gray">Awaiting response</p>
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -243,8 +260,14 @@ export default function DashboardPage() {
           <CardHeader className="pb-3 px-4 sm:px-6">
             <div className="flex items-center justify-between">
               <CardTitle className="text-xs sm:text-sm font-semibold text-slate-gray uppercase tracking-wide">Recent Activity</CardTitle>
-              <div className="p-1.5 sm:p-2 bg-slate-100 rounded-lg shrink-0">
-                <Activity className="h-3 w-3 sm:h-4 sm:w-4 text-slate-600" />
+              <div className="flex items-center gap-2">
+                <Link href="/dashboard/activity" className="text-xs text-brand hover:text-brand/80 font-medium transition-colors flex items-center gap-1">
+                  View All
+                  <ChevronRight className="h-3 w-3" />
+                </Link>
+                <div className="p-1.5 sm:p-2 bg-slate-100 rounded-lg shrink-0">
+                  <Activity className="h-3 w-3 sm:h-4 sm:w-4 text-slate-600" />
+                </div>
               </div>
             </div>
           </CardHeader>
@@ -273,7 +296,7 @@ export default function DashboardPage() {
                             )}
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-royal-navy">{rsvp.guestName}</p>
+                            <p className="text-sm font-medium text-brand">{rsvp.guestName}</p>
                             <p className="text-xs text-slate-gray">
                               {rsvp.rsvpStatus === 'accepted' ? 'Accepted invitation for' : rsvp.rsvpStatus === 'declined' ? 'Declined invitation for' : 'Responded to'} {rsvp.event.title}
                             </p>
@@ -291,7 +314,7 @@ export default function DashboardPage() {
                             <Bell className="h-3.5 w-3.5 text-blue-600" />
                           </div>
                           <div className="min-w-0 flex-1">
-                            <p className="text-sm font-medium text-royal-navy">Reminder sent</p>
+                            <p className="text-sm font-medium text-brand">Reminder sent</p>
                             <p className="text-xs text-slate-gray">
                               To {reminder.invite.guestName} for {reminder.event.title}
                             </p>
@@ -311,15 +334,15 @@ export default function DashboardPage() {
       </div>
 
       {/* Events Overview */}
-      <Card className="wedding-elevated-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-br from-white to-royal-navy/3">
-        <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-royal-navy/5 to-gold-foil/5 px-4 sm:px-6">
+      <Card className="wedding-elevated-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-br from-white to-brand/3">
+        <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-brand/5 to-brand-accent/5 px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="p-2 bg-royal-navy/10 rounded-lg shrink-0">
-                <CalendarIcon className="h-4 w-4 sm:h-5 sm:w-5 text-royal-navy" />
+              <div className="p-2 bg-brand/10 rounded-lg shrink-0">
+                <CalendarIcon className="h-4 w-4 sm:h-5 sm:w-5 text-brand" />
               </div>
               <div className="min-w-0">
-                <CardTitle className="text-xl sm:text-2xl font-bold text-royal-navy font-playfair-display truncate">
+                <CardTitle className="text-xl sm:text-2xl font-bold text-brand font-playfair-display truncate">
                   My Events
                 </CardTitle>
                 <CardDescription className="text-slate-gray font-inter text-sm hidden sm:block">
@@ -328,7 +351,7 @@ export default function DashboardPage() {
               </div>
             </div>
             <Link href="/dashboard/events" className="shrink-0">
-              <Button variant="outline" size="sm" className="btn-outline-gold font-inter text-xs px-3 sm:px-4 py-2 h-auto hover:bg-gold-foil/10 transition-colors w-full sm:w-auto">
+              <Button variant="outline" size="sm" className="btn-outline-gold font-inter text-xs px-3 sm:px-4 py-2 h-auto hover:bg-brand-accent/10 transition-colors w-full sm:w-auto">
                 View All
                 <ChevronRight className="ml-2 h-4 w-4" />
               </Button>
@@ -344,12 +367,12 @@ export default function DashboardPage() {
             )}
             {events.length > 0 ? (
               events.map((event) => (
-                <div key={event.id} className="group p-3 sm:p-4 rounded-xl bg-white border border-gray-100 hover:border-gold-foil/30 hover:shadow-md transition-all duration-200">
+                <div key={event.id} className="group p-3 sm:p-4 rounded-xl bg-white border border-gray-100 hover:border-brand-accent/30 hover:shadow-md transition-all duration-200">
                   <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-0 sm:justify-between">
                     <div className="space-y-2 flex-1 min-w-0">
                       <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
-                        <h3 className="font-semibold text-royal-navy text-base sm:text-lg group-hover:text-royal-navy/80 transition-colors truncate">{event.title}</h3>
-                        <Badge variant="outline" className="text-xs px-2 py-1 bg-royal-navy/5 text-royal-navy border-royal-navy/20 w-fit">
+                        <h3 className="font-semibold text-brand text-base sm:text-lg group-hover:text-brand/80 transition-colors truncate">{event.title}</h3>
+                        <Badge variant="outline" className="text-xs px-2 py-1 bg-brand/5 text-brand border-brand/20 w-fit">
                           {event.type || 'Event'}
                         </Badge>
                       </div>
@@ -360,7 +383,7 @@ export default function DashboardPage() {
                         </div>
                         <div className="flex items-center gap-1">
                           <Users className="h-3 w-3 sm:h-4 sm:w-4 shrink-0" />
-                          <span>{event.guests?.length || 0} guests</span>
+                          <span>{event._count?.invites || 0} guests</span>
                         </div>
                       </div>
                     </div>
@@ -371,7 +394,7 @@ export default function DashboardPage() {
                       >
                         Upcoming
                       </Badge>
-                      <Button variant="ghost" size="icon" asChild className="hover:bg-gold-foil/10 transition-colors h-8 w-8 shrink-0">
+                      <Button variant="ghost" size="icon" asChild className="hover:bg-brand-accent/10 transition-colors h-8 w-8 shrink-0">
                         <Link href={`/dashboard/events/${event.id}/edit`}>
                           <ChevronRight className="h-4 w-4" />
                         </Link>

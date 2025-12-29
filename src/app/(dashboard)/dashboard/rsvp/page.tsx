@@ -279,7 +279,7 @@ export default function RSVPManagePage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold text-royal-navy font-playfair-display">RSVP Management</h1>
+            <h1 className="text-3xl font-bold text-brand font-playfair-display">RSVP Management</h1>
             <p className="text-slate-gray">Loading RSVP data...</p>
           </div>
         </div>
@@ -304,7 +304,7 @@ export default function RSVPManagePage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div className="space-y-2">
-            <h1 className="text-3xl font-bold text-royal-navy font-playfair-display">RSVP Management</h1>
+            <h1 className="text-3xl font-bold text-brand font-playfair-display">RSVP Management</h1>
             <p className="text-slate-gray">Failed to load RSVP data</p>
           </div>
         </div>
@@ -326,7 +326,7 @@ export default function RSVPManagePage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="accent-bar-gold">
-            <h1 className="text-3xl md:text-4xl font-bold text-royal-navy font-playfair-display">
+            <h1 className="text-3xl md:text-4xl font-bold text-brand font-playfair-display">
               RSVP Management
             </h1>
           </div>
@@ -355,7 +355,7 @@ export default function RSVPManagePage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-royal-navy">{stats.total}</p>
+            <p className="text-3xl font-bold text-brand">{stats.total}</p>
           </CardContent>
         </Card>
 
@@ -392,7 +392,7 @@ export default function RSVPManagePage() {
             </CardTitle>
           </CardHeader>
           <CardContent>
-            <p className="text-3xl font-bold text-royal-navy">{stats.responseRate}%</p>
+            <p className="text-3xl font-bold text-brand">{stats.responseRate}%</p>
             <Progress value={stats.responseRate} className="mt-2" />
           </CardContent>
         </Card>
@@ -401,7 +401,7 @@ export default function RSVPManagePage() {
       {/* Filters */}
       <Card className="wedding-elevated-card">
         <CardHeader>
-          <CardTitle className="text-xl font-medium text-royal-navy">Filter RSVPs</CardTitle>
+          <CardTitle className="text-xl font-medium text-brand">Filter RSVPs</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -456,7 +456,7 @@ export default function RSVPManagePage() {
       {/* RSVP List */}
       <Card className="wedding-elevated-card">
         <CardHeader>
-          <CardTitle className="text-xl font-medium text-royal-navy">
+          <CardTitle className="text-xl font-medium text-brand">
             Guest Responses ({filteredInvites.length})
           </CardTitle>
         </CardHeader>
@@ -474,7 +474,7 @@ export default function RSVPManagePage() {
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                       <div className="space-y-1">
                         <div className="flex items-center space-x-3">
-                          <h3 className="font-semibold text-royal-navy">{invite.guestName}</h3>
+                          <h3 className="font-semibold text-brand">{invite.guestName}</h3>
                           {getStatusBadge(invite.rsvpStatus)}
                         </div>
                         <p className="text-sm text-slate-gray">{invite.email}</p>
@@ -485,7 +485,7 @@ export default function RSVPManagePage() {
                       
                       <div className="flex items-center space-x-2">
                         {invite.rsvpStatus === 'accepted' && (invite.guestCount ?? 0) > 0 && (
-                          <Badge variant="outline" className="text-royal-navy border-royal-navy">
+                          <Badge variant="outline" className="text-brand border-brand">
                             Bringing {invite.guestCount} guest{(invite.guestCount ?? 0) > 1 ? 's' : ''}
                           </Badge>
                         )}
@@ -504,7 +504,7 @@ export default function RSVPManagePage() {
                     
                     {invite.message && (
                       <div className="bg-warm-beige/20 rounded p-3">
-                        <p className="text-sm font-medium text-royal-navy mb-1">Message:</p>
+                        <p className="text-sm font-medium text-brand mb-1">Message:</p>
                         <p className="text-sm text-slate-gray">{invite.message}</p>
                       </div>
                     )}

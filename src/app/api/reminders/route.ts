@@ -4,6 +4,10 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { sendEventEmail } from '@/lib/send-event-email';
 
+interface UserEventId {
+  id: string;
+}
+
 export async function POST(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
@@ -93,6 +97,13 @@ export async function POST(request: NextRequest) {
           to: invite.email,
           subject: emailSubject,
           baseUrl: process.env.NEXT_PUBLIC_APP_URL as string,
+          branding: {
+            primary: event.brandPrimary,
+            secondary: event.brandSecondary,
+            accent: event.brandAccent,
+            text: event.brandText,
+            background: event.brandBg,
+          },
           data: {
             guestName: invite.guestName,
             eventTitle: invite.event.title,
@@ -194,7 +205,7 @@ export async function GET(request: NextRequest) {
       });
 
       whereClause.eventId = {
-        in: userEvents.map(e => e.id),
+        in: userEvents.map((e: UserEventId) => e.id),
       };
     }
 

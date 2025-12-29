@@ -8,6 +8,23 @@ interface ReminderResultSuccess { success: true; email: string | null; }
 interface ReminderResultFail { success: false; email: string | null; error: string | undefined; }
 type ReminderResult = ReminderResultSuccess | ReminderResultFail;
 
+interface InviteWithEvent {
+  id: string;
+  email: string | null;
+  guestName: string;
+  event: {
+    id: string;
+    title: string;
+    date: Date;
+    location: string | null;
+    brandPrimary: string | null;
+    brandSecondary: string | null;
+    brandAccent: string | null;
+    brandText: string | null;
+    brandBg: string | null;
+  };
+}
+
 // POST /api/events/[id]/reminders - Send reminders for an event
 export async function POST(
   request: NextRequest,
@@ -48,7 +65,7 @@ export async function POST(
       return NextResponse.json({ message: 'No invites found for the specified criteria', sent: 0 });
     }
 
-  const results: ReminderResult[] = await Promise.all(invites.map(async (invite): Promise<ReminderResult> => {
+  const results: ReminderResult[] = await Promise.all(invites.map(async (invite: InviteWithEvent): Promise<ReminderResult> => {
       if (!invite.email) return { success: false, email: invite.guestName, error: 'No email address' };
       const inviteLink = `${process.env.NEXT_PUBLIC_APP_URL}/rsvp/${invite.id}`;
       const emailType: EmailType = 'reminder';
@@ -65,6 +82,13 @@ export async function POST(
           to: invite.email,
           subject,
           baseUrl: process.env.NEXT_PUBLIC_APP_URL as string,
+          branding: {
+            primary: event.brandPrimary,
+            secondary: event.brandSecondary,
+            accent: event.brandAccent,
+            text: event.brandText,
+            background: event.brandBg,
+          },
           data: {
             guestName: invite.guestName,
             eventTitle: event.title,
@@ -102,6 +126,14 @@ export async function POST(
   }
 }
 
+interface InviteStatusItem {
+  id: string;
+  guestName: string;
+  email: string | null;
+  rsvpStatus: string | null;
+  createdAt: Date;
+}
+
 // GET /api/events/[id]/reminders - Get reminder statistics
 export async function GET(
   request: NextRequest,
@@ -127,9 +159,9 @@ export async function GET(
 
     const stats = {
       totalInvites: event.invites.length,
-      pending: event.invites.filter(i => i.rsvpStatus === 'pending').length,
-      attending: event.invites.filter(i => i.rsvpStatus === 'attending').length,
-      notAttending: event.invites.filter(i => i.rsvpStatus === 'not-attending').length,
+      pending: event.invites.filter((i: InviteStatusItem) => i.rsvpStatus === 'pending').length,
+      attending: event.invites.filter((i: InviteStatusItem) => i.rsvpStatus === 'attending').length,
+      notAttending: event.invites.filter((i: InviteStatusItem) => i.rsvpStatus === 'not-attending').length,
     };
 
     const daysUntilEvent = Math.ceil((new Date(event.date).getTime() - Date.now()) / (1000 * 60 * 60 * 24));

@@ -1,5 +1,11 @@
 import { NextResponse } from 'next/server';
 
+// MVP: Companion functionality is disabled
+// The companion invite feature has been temporarily disabled in favor of
+// simplified table seating (one guest = one seat).
+// This code is preserved for potential future re-enablement.
+
+/*
 import { prisma } from '@/lib/prisma';
 
 const companionInclude = {
@@ -26,11 +32,19 @@ type CompanionInvitePayload = {
     };
   };
 };
+*/
 
 export async function GET(
-  request: Request,
-  { params }: { params: Promise<{ token: string }> }
+  _request: Request,
+  { params: _params }: { params: Promise<{ token: string }> }
 ) {
+  // MVP: Companion functionality disabled
+  return NextResponse.json(
+    { error: 'Companion invite feature is currently disabled' },
+    { status: 410 }
+  );
+
+  /*
   try {
     const { token } = await params;
 
@@ -73,4 +87,5 @@ export async function GET(
     console.error('Error fetching companion invite:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
+  */
 }

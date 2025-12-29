@@ -3,6 +3,17 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
+interface InviteStats {
+  rsvpStatus: string | null;
+  guestCount: number | null;
+}
+
+interface RsvpAccumulator {
+  pending: number;
+  accepted: number;
+  declined: number;
+}
+
 export async function GET() {
   try {
     const session = await getServerSession(authOptions);
@@ -39,10 +50,10 @@ export async function GET() {
     });
 
     const totalInvites = invites.length;
-    const totalGuests = invites.reduce((acc, invite) => acc + (1 + (invite.guestCount ?? 0)), 0);
+    const totalGuests = invites.reduce((acc: number, invite: InviteStats) => acc + (1 + (invite.guestCount ?? 0)), 0);
     
     const rsvpStats = invites.reduce(
-      (acc, invite) => {
+      (acc: RsvpAccumulator, invite: InviteStats) => {
         const normalizedStatus = (() => {
           if (!invite.rsvpStatus || invite.rsvpStatus === 'pending') {
             return 'pending';

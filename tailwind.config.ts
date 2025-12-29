@@ -22,6 +22,16 @@ const config: Config = {
         'sage-green': '#9CAF88',
         'lavender-mist': '#E6E6FA',
         'charcoal': '#2C2C2C',
+        // Dynamic Brand Colors (CSS Variables)
+        brand: {
+          DEFAULT: 'var(--brand-primary)',
+          secondary: 'var(--brand-secondary)',
+          accent: 'var(--brand-accent)',
+          text: 'var(--brand-text)',
+          bg: 'var(--brand-bg)',
+          light: 'var(--brand-primary-light)',
+          dark: 'var(--brand-primary-dark)',
+        },
         // shadcn/ui colors
         border: 'hsl(var(--border))',
         input: 'hsl(var(--input))',

@@ -1,3 +1,46 @@
+// MVP: Companion functionality is disabled
+// The companion invite feature has been temporarily disabled in favor of
+// simplified table seating (one guest = one seat).
+
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { AlertCircle } from 'lucide-react'
+
+export const dynamic = 'force-dynamic'
+
+export default async function CompanionInvitePage({
+  params: _params,
+}: {
+  params: Promise<{ token: string }>
+}) {
+  // MVP: Companion functionality disabled - show informational message
+  return (
+    <div className="min-h-screen bg-pearl-beige/50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md wedding-elevated-card shadow-stats-card">
+        <CardHeader className="space-y-3 text-center">
+          <div className="mx-auto w-12 h-12 rounded-full bg-gold-foil/10 flex items-center justify-center">
+            <AlertCircle className="h-6 w-6 text-gold-foil" />
+          </div>
+          <CardTitle className="text-2xl font-bold text-royal-navy font-playfair-display">
+            Feature Unavailable
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="text-center space-y-4">
+          <p className="text-slate-gray font-inter">
+            The companion invite feature is currently unavailable.
+          </p>
+          <p className="text-sm text-slate-gray/70 font-inter">
+            Please contact the event organizer directly if you have questions
+            about attending.
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
+
+/*
+// Original companion invite page - preserved for future re-enablement
+
 import { format } from 'date-fns';
 import { notFound } from 'next/navigation';
 
@@ -29,8 +72,6 @@ interface CompanionInvitePayload {
     };
   };
 }
-
-export const dynamic = 'force-dynamic';
 
 export default async function CompanionInvitePage({
   params,
@@ -118,3 +159,4 @@ export default async function CompanionInvitePage({
     </div>
   );
 }
+*/

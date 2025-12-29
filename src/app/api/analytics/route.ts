@@ -22,6 +22,42 @@ interface TrendData {
     total: number;
 }
 
+interface RecentActivity {
+  id: string;
+  guestName: string;
+  rsvpStatus: string | null;
+  rsvpAt: Date | null;
+  guestCount: number | null;
+  event: {
+    title: string;
+  };
+}
+
+interface UpcomingEvent {
+  id: string;
+  title: string;
+  date: Date;
+  location: string | null;
+  _count: {
+    invites: number;
+  };
+}
+
+interface EventStatInvite {
+  rsvpStatus: string | null;
+  guestCount: number | null;
+  rsvpAt: Date | null;
+  createdAt: Date;
+}
+
+interface EventStat {
+  id: string;
+  title: string;
+  date: Date;
+  _count: { invites: number };
+  invites: EventStatInvite[];
+}
+
 export async function GET(request: NextRequest) {
   try {
     const session = await getServerSession(authOptions);
@@ -73,7 +109,7 @@ export async function GET(request: NextRequest) {
 
     const eventBreakdown: EventBreakdown[] = [];
 
-    eventStats.forEach(event => {
+    eventStats.forEach((event: EventStat) => {
       const eventInvites = event.invites.length;
       const attending = event.invites.filter(i => i.rsvpStatus === 'attending').length;
       const notAttending = event.invites.filter(i => i.rsvpStatus === 'not-attending').length;
@@ -111,7 +147,7 @@ export async function GET(request: NextRequest) {
       date.setDate(date.getDate() - i);
       const dateStr = date.toISOString().split('T')[0] || '';
 
-      const dailyRSVPs = eventStats.flatMap(event => event.invites).filter(invite => {
+      const dailyRSVPs = eventStats.flatMap((event: EventStat) => event.invites).filter((invite: EventStatInvite) => {
         if (!invite.rsvpAt) return false;
         const rsvpDate = new Date(invite.rsvpAt).toISOString().split('T')[0];
         return rsvpDate === dateStr;
@@ -119,8 +155,8 @@ export async function GET(request: NextRequest) {
 
       trendData.push({
         date: dateStr,
-        attending: dailyRSVPs.filter(r => r.rsvpStatus === 'attending').length,
-        notAttending: dailyRSVPs.filter(r => r.rsvpStatus === 'not-attending').length,
+        attending: dailyRSVPs.filter((r: EventStatInvite) => r.rsvpStatus === 'attending').length,
+        notAttending: dailyRSVPs.filter((r: EventStatInvite) => r.rsvpStatus === 'not-attending').length,
         total: dailyRSVPs.length,
       });
     }
@@ -195,7 +231,7 @@ export async function GET(request: NextRequest) {
         rsvpTrend: trendData,
         eventBreakdown,
       },
-      recentActivity: recentActivity.map(activity => ({
+      recentActivity: recentActivity.map((activity: RecentActivity) => ({
         id: activity.id,
         guestName: activity.guestName,
         eventTitle: activity.event.title,
@@ -203,7 +239,7 @@ export async function GET(request: NextRequest) {
         rsvpAt: activity.rsvpAt,
         guestCount: activity.guestCount,
       })),
-      upcomingEvents: upcomingEvents.map(event => ({
+      upcomingEvents: upcomingEvents.map((event: UpcomingEvent) => ({
         id: event.id,
         title: event.title,
         date: event.date,

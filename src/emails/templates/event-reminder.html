@@ -1,418 +1,566 @@
 <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
 <html xmlns="http://www.w3.org/1999/xhtml">
-<head>
-  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Event Reminder - Don't Miss Out!</title>
-  <style type="text/css">
-    @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@300;400;500;600&display=swap');
-    
-    body {
-      margin: 0;
-      padding: 0;
-      -ms-text-size-adjust: 100%;
-      -webkit-text-size-adjust: 100%;
-      font-family: 'Inter', Arial, sans-serif;
-      background: linear-gradient(135deg, #F5F0E6 0%, #FFFFFF 100%);
-      color: #1D3557;
-      line-height: 1.6;
-    }
-    
-    table {
-      border-spacing: 0;
-      mso-table-lspace: 0pt;
-      mso-table-rspace: 0pt;
-    }
-    
-    table td {
-      border-collapse: collapse;
-    }
-    
-    img {
-      -ms-interpolation-mode: bicubic;
-    }
-    
-    .ExternalClass {
-      width: 100%;
-    }
-    
-    .ExternalClass,
-    .ExternalClass p,
-    .ExternalClass span,
-    .ExternalClass font,
-    .ExternalClass td,
-    .ExternalClass div {
-      line-height: 100%;
-    }
-    
-    .ReadMsgBody {
-      width: 100%;
-      background-color: #ffffff;
-    }
-    
-    a[x-apple-data-detectors] {
-      color: inherit !important;
-      text-decoration: none !important;
-      font-size: inherit !important;
-      font-family: inherit !important;
-      font-weight: inherit !important;
-      line-height: inherit !important;
-    }
-    
-    .link-color {
-      color: #C9A368;
-    }
-    
-    .container {
-      max-width: 650px;
-      margin: 0 auto;
-      background: #FFFFFF;
-      border-radius: 20px;
-      box-shadow: 0 20px 40px rgba(29, 53, 87, 0.08);
-      overflow: hidden;
-    }
-    
-    .reminder-border {
-      height: 4px;
-      background: linear-gradient(90deg, #F59E0B 0%, #F97316 50%, #F59E0B 100%);
-    }
-    
-    .header {
-      background: linear-gradient(135deg, #F59E0B 0%, #F97316 50%, #F59E0B 100%);
-      color: white;
-      padding: 50px 40px;
-      text-align: center;
-      position: relative;
-    }
-    
-    .reminder-title {
-      font-family: 'Playfair Display', serif;
-      font-size: 42px;
-      font-weight: 700;
-      margin: 0 0 15px 0;
-      text-shadow: 0 2px 4px rgba(0,0,0,0.1);
-      letter-spacing: -0.5px;
-    }
-    
-    .reminder-subtitle {
-      font-size: 18px;
-      font-weight: 300;
-      opacity: 0.95;
-      letter-spacing: 0.5px;
-      margin: 0;
-    }
-    
-    .content {
-      padding: 50px 40px;
-    }
-    
-    .urgency-card {
-      background: linear-gradient(135deg, #FEF3C7 0%, #FEF08A 100%);
-      padding: 30px;
-      border-radius: 16px;
-      margin: 35px 0;
-      border: 1px solid rgba(245, 158, 11, 0.2);
-      text-align: center;
-      position: relative;
-    }
-    
-    .urgency-card::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #F59E0B, #F97316, #F59E0B);
-    }
-    
-    .urgency-icon {
-      font-size: 48px;
-      margin-bottom: 15px;
-    }
-    
-    .urgency-text {
-      font-size: 20px;
-      font-weight: 600;
-      color: #92400E;
-      margin: 0 0 10px 0;
-    }
-    
-    .urgency-subtitle {
-      font-size: 14px;
-      color: #A16207;
-      margin: 0;
-    }
-    
-    .countdown {
-      background: linear-gradient(135deg, #EFF6FF 0%, #DBEAFE 100%);
-      padding: 25px;
-      border-radius: 16px;
-      margin: 35px 0;
-      text-align: center;
-      border: 1px solid rgba(59, 130, 246, 0.1);
-    }
-    
-    .countdown-number {
-      font-size: 48px;
-      font-weight: 700;
-      color: #1E40AF;
-      margin: 0;
-      font-family: 'Playfair Display', serif;
-    }
-    
-    .countdown-label {
-      font-size: 16px;
-      color: #1E3A8A;
-      margin: 5px 0 0 0;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-    
-    .event-details {
-      background: linear-gradient(135deg, #F5F0E6 0%, #FAF5F0 100%);
-      padding: 35px;
-      border-radius: 16px;
-      margin: 35px 0;
-      border: 1px solid rgba(201, 163, 104, 0.1);
-      position: relative;
-    }
-    
-    .event-details::before {
-      content: '';
-      position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 3px;
-      background: linear-gradient(90deg, #C9A368, #D4B377, #C9A368);
-    }
-    
-    .event-title {
-      font-family: 'Playfair Display', serif;
-      color: #1D3557;
-      font-size: 28px;
-      font-weight: 600;
-      margin: 0 0 25px 0;
-      text-align: center;
-      letter-spacing: -0.3px;
-    }
-    
-    .detail-item {
-      margin: 18px 0;
-      display: table;
-      width: 100%;
-      font-size: 16px;
-      color: #1D3557;
-    }
-    
-    .detail-icon {
-      display: table-cell;
-      width: 50px;
-      height: 50px;
-      background: linear-gradient(135deg, #C9A368, #D4B377);
-      border-radius: 12px;
-      text-align: center;
-      vertical-align: middle;
-      font-size: 20px;
-      box-shadow: 0 4px 12px rgba(201, 163, 104, 0.2);
-    }
-    
-    .detail-text {
-      display: table-cell;
-      padding-left: 20px;
-      vertical-align: middle;
-      font-weight: 500;
-      line-height: 1.4;
-    }
-    
-    .cta-section {
-      text-align: center;
-      margin: 40px 0;
-      background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%);
-      padding: 30px;
-      border-radius: 16px;
-      border: 2px solid #F59E0B;
-    }
-    
-    .cta-text {
-      font-size: 18px;
-      margin-bottom: 25px;
-      color: #92400E;
-      font-weight: 600;
-    }
-    
-    .cta-button {
-      display: inline-block;
-      background: linear-gradient(135deg, #F59E0B 0%, #F97316 100%);
-      color: white !important;
-      padding: 20px 45px;
-      text-decoration: none;
-      border-radius: 50px;
-      font-weight: 700;
-      font-size: 18px;
-      letter-spacing: 0.5px;
-      box-shadow: 0 10px 30px rgba(245, 158, 11, 0.4);
-      text-transform: uppercase;
-    }
-    
-    .divider {
-      height: 1px;
-      background: linear-gradient(90deg, transparent, #F59E0B, transparent);
-      margin: 40px 0;
-    }
-    
-    .reminder-message {
-      text-align: center;
-      font-size: 16px;
-      color: #1D3557;
-      margin: 35px 0;
-      line-height: 1.7;
-    }
-    
-    .signature {
-      font-family: 'Playfair Display', serif;
-      font-size: 18px;
-      font-weight: 600;
-      color: #1D3557;
-      text-align: center;
-      margin: 30px 0;
-    }
-    
-    .footer {
-      background: linear-gradient(135deg, #F5F0E6 0%, #E8DDD4 100%);
-      padding: 30px 40px;
-      text-align: center;
-      border-top: 1px solid rgba(201, 163, 104, 0.1);
-    }
-    
-    .footer-content {
-      color: #666;
-      font-size: 13px;
-      line-height: 1.6;
-      margin: 0;
-    }
-    
-    .elivra-branding {
-      margin-top: 15px;
-      font-weight: 600;
-      color: #C9A368;
-      font-size: 14px;
-      letter-spacing: 0.5px;
-    }
-    
-    /* Mobile Responsive */
-    @media only screen and (max-width: 600px) {
-      .container {
-        border-radius: 12px;
-        margin: 10px;
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="x-apple-disable-message-reformatting" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <title>Event Reminder</title>
+    <style type="text/css">
+      body,
+      table,
+      td,
+      p,
+      a,
+      li,
+      blockquote {
+        -webkit-text-size-adjust: 100%;
+        -ms-text-size-adjust: 100%;
       }
-      .header {
-        padding: 35px 25px;
+      table,
+      td {
+        mso-table-lspace: 0pt;
+        mso-table-rspace: 0pt;
       }
-      .reminder-title {
-        font-size: 32px;
+      img {
+        -ms-interpolation-mode: bicubic;
+        border: 0;
+        height: auto;
+        line-height: 100%;
+        outline: none;
+        text-decoration: none;
       }
-      .content {
-        padding: 35px 25px;
-      }
-      .event-details, .urgency-card, .countdown, .cta-section {
-        padding: 25px 20px;
-      }
-      .footer {
-        padding: 25px 20px;
-      }
-      .cta-button {
-        padding: 15px 35px;
-        font-size: 16px;
-      }
-      .detail-icon {
-        width: 40px;
-        height: 40px;
-      }
-      .countdown-number {
-        font-size: 36px;
-      }
-    }
-  </style>
-</head>
-    .button {
-      display: inline-block;
-      padding: 12px 24px;
-      border-radius: 5px;
-      background-color: #C9A368; /* gold-foil */
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: bold;
-    }
-
-    @media screen and (max-width: 600px) {
-      .full-width-image img {
-        width: 100% !important;
-        height: auto !important;
-      }
-      .block-wrapper {
-        display: block !important;
-        width: 100% !important;
-      }
-      .padding-reset {
+      body {
+        margin: 0 !important;
         padding: 0 !important;
+        width: 100% !important;
+        background-color: #fff7ed;
       }
-      .mobile-padding {
-        padding: 20px !important;
+      a[x-apple-data-detectors] {
+        color: inherit !important;
+        text-decoration: none !important;
       }
-      .mobile-center {
-        text-align: center !important;
+      #outlook a {
+        padding: 0;
       }
-    }
-  </style>
-</head>
-<body style="margin: 0; padding: 0; background-color: #F5F0E6;">
-  <center style="width: 100%; background-color: #F5F0E6;">
-    <div style="display: none; font-size: 1px; line-height: 1px; max-height: 0px; max-width: 0px; opacity: 0; overflow: hidden; mso-hide: all; font-family: sans-serif;">
-      A friendly reminder about your upcoming event!
+      .ExternalClass {
+        width: 100%;
+      }
+      .ExternalClass,
+      .ExternalClass p,
+      .ExternalClass span,
+      .ExternalClass font,
+      .ExternalClass td,
+      .ExternalClass div {
+        line-height: 100%;
+      }
+      @media only screen and (max-width: 620px) {
+        .wrapper {
+          width: 100% !important;
+          max-width: 100% !important;
+        }
+        .mobile-padding {
+          padding-left: 20px !important;
+          padding-right: 20px !important;
+        }
+      }
+    </style>
+  </head>
+  <body style="margin: 0; padding: 0; background-color: [Brand Background]">
+    <div
+      style="
+        display: none;
+        max-height: 0;
+        overflow: hidden;
+        font-size: 1px;
+        line-height: 1px;
+        color: [Brand Background];
+      "
+    >
+      ⏰ Reminder: [Event Title] is coming up soon!
     </div>
-    <table align="center" border="0" cellpadding="0" cellspacing="0" role="presentation" style="width:100%; max-width:600px; background-color:#ffffff; border-radius: 8px; overflow: hidden; box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);">
-      <!-- Header -->
-      <tr>
-        <td style="padding: 20px 30px; text-align: center; background-color: #1D3557;">
-          <img src="[BASE_URL]/Elivra-logo.png" alt="Elivra Logo" width="150" style="display: block; border: 0;" />
-        </td>
-      </tr>
 
-      <!-- Content -->
+    <table
+      role="presentation"
+      cellpadding="0"
+      cellspacing="0"
+      border="0"
+      width="100%"
+      style="background-color: [Brand Background]"
+    >
       <tr>
-        <td style="padding: 40px 30px; background-color: #ffffff;">
-          <h1 style="font-family: Arial, sans-serif; font-size: 24px; color: #1D3557; margin: 0 0 20px 0; text-align: center;">Event Reminder!</h1>
-          <p style="font-family: Arial, sans-serif; font-size: 16px; line-height: 24px; color: #444444; margin: 0 0 20px 0;">
-            Dear [Guest Name],
-          </p>
-          <p style="font-family: Arial, sans-serif; font-size: 16px; line-height: 24px; color: #444444; margin: 0 0 20px 0;">
-            Just a friendly reminder about your upcoming event:
-          </p>
-          <h2 style="font-family: Arial, sans-serif; font-size: 20px; color: #C9A368; margin: 0 0 10px 0; text-align: center;">[Event Title]</h2>
-          <p style="font-family: Arial, sans-serif; font-size: 16px; line-height: 24px; color: #444444; margin: 0 0 10px 0; text-align: center;">
-            <strong>Date:</strong> [Event Date]
-          </p>
-          <p style="font-family: Arial, sans-serif; font-size: 16px; line-height: 24px; color: #444444; margin: 0 0 20px 0; text-align: center;">
-            <strong>Location:</strong> [Event Location]
-          </p>
-          <p style="font-family: Arial, sans-serif; font-size: 14px; line-height: 20px; color: #444444; margin: 0;">
-            We look forward to seeing you there!
-          </p>
-        </td>
-      </tr>
+        <td align="center" style="padding: 20px 10px">
+          <table
+            role="presentation"
+            cellpadding="0"
+            cellspacing="0"
+            border="0"
+            width="600"
+            class="wrapper"
+            style="
+              max-width: 600px;
+              background-color: #ffffff;
+              border-radius: 16px;
+              overflow: hidden;
+            "
+          >
+            <!-- Top border -->
+            <tr>
+              <td style="height: 4px; background-color: [Brand Primary]"></td>
+            </tr>
 
-      <!-- Footer -->
-      <tr>
-        <td style="padding: 20px 30px; text-align: center; font-size: 12px; color: #ffffff; background-color: #1D3557;">
-          <p>&copy; 2025 Elivra. All rights reserved.</p>
-          <p style="margin-top: 10px;">
-            <a href="#" style="color: #C9A368; text-decoration: none;">Unsubscribe</a>
-          </p>
+            <!-- Header -->
+            <tr>
+              <td
+                align="center"
+                style="background-color: [Brand Primary]; padding: 45px 40px"
+                class="mobile-padding"
+              >
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                >
+                  <tr>
+                    <td
+                      align="center"
+                      style="padding-bottom: 15px; font-size: 50px"
+                    >
+                      ⏰
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center">
+                      <h1
+                        style="
+                          margin: 0;
+                          font-family: Georgia, serif;
+                          font-size: 36px;
+                          font-weight: bold;
+                          color: #ffffff;
+                        "
+                      >
+                        Event Reminder
+                      </h1>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center" style="padding-top: 10px">
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 16px;
+                          color: rgba(255, 255, 255, 0.95);
+                        "
+                      >
+                        Don't forget about this special event!
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Content -->
+            <tr>
+              <td style="padding: 40px" class="mobile-padding">
+                <!-- Guest greeting -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                >
+                  <tr>
+                    <td style="padding-bottom: 25px">
+                      <p
+                        style="
+                          margin: 0 0 5px 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 14px;
+                          color: #888888;
+                        "
+                      >
+                        Dear
+                      </p>
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Georgia, serif;
+                          font-size: 24px;
+                          color: [Brand Primary];
+                          font-weight: bold;
+                        "
+                      >
+                        [Guest Name]
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Reminder message -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                >
+                  <tr>
+                    <td style="padding-bottom: 30px">
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 16px;
+                          line-height: 1.7;
+                          color: #444444;
+                        "
+                      >
+                        This is a friendly reminder that
+                        <strong style="color: [Brand Primary]">[Event Title]</strong> is
+                        coming up soon! We're looking forward to seeing you
+                        there.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Countdown alert -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                  style="margin-bottom: 30px"
+                >
+                  <tr>
+                    <td
+                      align="center"
+                      style="
+                        background-color: #fff3e0;
+                        padding: 20px;
+                        border-radius: 12px;
+                        border: 2px solid [Brand Primary];
+                      "
+                    >
+                      <p
+                        style="
+                          margin: 0 0 5px 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 14px;
+                          color: [Brand Primary];
+                        "
+                      >
+                        🔔 Mark Your Calendar!
+                      </p>
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Georgia, serif;
+                          font-size: 20px;
+                          color: [Brand Primary];
+                          font-weight: bold;
+                        "
+                      >
+                        The event is almost here!
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Event details box -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                  style="
+                    background-color: #f9f6f1;
+                    border-radius: 12px;
+                    border: 1px solid #e8ddd4;
+                  "
+                >
+                  <tr>
+                    <td style="padding: 28px">
+                      <!-- Event title -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                        width="100%"
+                      >
+                        <tr>
+                          <td
+                            style="
+                              padding-bottom: 20px;
+                              border-bottom: 2px solid [Brand Secondary];
+                            "
+                          >
+                            <h2
+                              style="
+                                margin: 0;
+                                font-family: Georgia, serif;
+                                font-size: 22px;
+                                color: [Brand Primary];
+                                font-weight: bold;
+                              "
+                            >
+                              [Event Title]
+                            </h2>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Date -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                        width="100%"
+                        style="margin-top: 20px"
+                      >
+                        <tr>
+                          <td
+                            width="45"
+                            valign="middle"
+                            style="padding-right: 12px"
+                          >
+                            <table
+                              role="presentation"
+                              cellpadding="0"
+                              cellspacing="0"
+                              border="0"
+                            >
+                              <tr>
+                                <td
+                                  align="center"
+                                  style="
+                                    width: 40px;
+                                    height: 40px;
+                                    background-color: [Brand Secondary];
+                                    border-radius: 10px;
+                                    font-size: 18px;
+                                    line-height: 40px;
+                                  "
+                                >
+                                  📅
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                          <td valign="middle">
+                            <p
+                              style="
+                                margin: 0 0 2px 0;
+                                font-family: Arial, sans-serif;
+                                font-size: 11px;
+                                color: #888888;
+                                text-transform: uppercase;
+                              "
+                            >
+                              Date
+                            </p>
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: Arial, sans-serif;
+                                font-size: 16px;
+                                color: [Brand Primary];
+                                font-weight: bold;
+                              "
+                            >
+                              [Event Date]
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <!-- Location -->
+                      <table
+                        role="presentation"
+                        cellpadding="0"
+                        cellspacing="0"
+                        border="0"
+                        width="100%"
+                        style="margin-top: 15px"
+                      >
+                        <tr>
+                          <td
+                            width="45"
+                            valign="middle"
+                            style="padding-right: 12px"
+                          >
+                            <table
+                              role="presentation"
+                              cellpadding="0"
+                              cellspacing="0"
+                              border="0"
+                            >
+                              <tr>
+                                <td
+                                  align="center"
+                                  style="
+                                    width: 40px;
+                                    height: 40px;
+                                    background-color: [Brand Secondary];
+                                    border-radius: 10px;
+                                    font-size: 18px;
+                                    line-height: 40px;
+                                  "
+                                >
+                                  📍
+                                </td>
+                              </tr>
+                            </table>
+                          </td>
+                          <td valign="middle">
+                            <p
+                              style="
+                                margin: 0 0 2px 0;
+                                font-family: Arial, sans-serif;
+                                font-size: 11px;
+                                color: #888888;
+                                text-transform: uppercase;
+                              "
+                            >
+                              Venue
+                            </p>
+                            <p
+                              style="
+                                margin: 0;
+                                font-family: Arial, sans-serif;
+                                font-size: 16px;
+                                color: [Brand Primary];
+                                font-weight: bold;
+                              "
+                            >
+                              [Event Location]
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                </table>
+
+                <!-- Divider -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                  style="margin: 30px 0"
+                >
+                  <tr>
+                    <td style="height: 1px; background-color: #e8ddd4"></td>
+                  </tr>
+                </table>
+
+                <!-- Closing -->
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                >
+                  <tr>
+                    <td align="center">
+                      <p
+                        style="
+                          margin: 0 0 15px 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 15px;
+                          line-height: 1.7;
+                          color: #666666;
+                          text-align: center;
+                        "
+                      >
+                        We're excited to see you at the event! If you have any
+                        questions, please don't hesitate to reach out.
+                      </p>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center">
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Georgia, serif;
+                          font-size: 18px;
+                          color: [Brand Primary];
+                        "
+                      >
+                        See you soon! 🎉
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <!-- Footer -->
+            <tr>
+              <td
+                style="
+                  background-color: [Brand Background];
+                  padding: 22px 40px;
+                  border-top: 1px solid #e8ddd4;
+                "
+                class="mobile-padding"
+              >
+                <table
+                  role="presentation"
+                  cellpadding="0"
+                  cellspacing="0"
+                  border="0"
+                  width="100%"
+                >
+                  <tr>
+                    <td align="center">
+                      <p
+                        style="
+                          margin: 0 0 10px 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 12px;
+                          color: #999999;
+                        "
+                      >
+                        This reminder was sent via Elivra
+                      </p>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center">
+                      <p
+                        style="
+                          margin: 0;
+                          font-family: Arial, sans-serif;
+                          font-size: 13px;
+                          color: [Brand Secondary];
+                          font-weight: bold;
+                        "
+                      >
+                        Elivra ⏰ Elegant Event Invitations
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
         </td>
       </tr>
     </table>
-  </center>
-</body>
+  </body>
 </html>

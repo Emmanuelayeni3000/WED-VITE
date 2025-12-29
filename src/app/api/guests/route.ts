@@ -4,11 +4,17 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { z } from 'zod';
 
+interface UserEvent {
+  id: string;
+}
+
 const createGuestSchema = z.object({
   eventId: z.string().min(1, 'Event ID is required'),
   guestName: z.string().min(1, 'Guest name is required'),
   email: z.string().email('Invalid email address').optional().or(z.literal('')),
-  guestLimit: z.number().min(1).max(10).default(1),
+  tableId: z.string().optional(), // MVP: Table assignment
+  // MVP: Companion functionality disabled - guestLimit no longer used
+  // guestLimit: z.number().min(1).max(10).default(1),
 });
 
 export async function GET() {
@@ -29,9 +35,9 @@ export async function GET() {
       return NextResponse.json({ guests: [] }, { status: 200 });
     }
 
-    const eventIds = userEvents.map(e => e.id);
+    const eventIds = userEvents.map((e: UserEvent) => e.id);
 
-    let guests = await prisma.invite.findMany({
+    const guests = await prisma.invite.findMany({
       where: { eventId: { in: eventIds } },
       select: {
         id: true,
@@ -44,16 +50,18 @@ export async function GET() {
         rsvpAt: true,
         rsvpStatus: true,
         guestCount: true,
+        tableId: true,
         createdAt: true,
         updatedAt: true,
         eventId: true,
-        event: { select: { title: true } }
+        event: { select: { title: true } },
+        table: { select: { id: true, number: true, label: true } }
       },
       orderBy: { createdAt: 'desc' },
     });
 
     // Normalize rsvpStatus to uppercase variants expected by UI
-    guests = guests.map(g => ({
+    const normalizedGuests = guests.map((g) => ({
       ...g,
       rsvpStatus: g.rsvpStatus
         ? g.rsvpStatus.toLowerCase() === 'attending' 
@@ -64,7 +72,7 @@ export async function GET() {
         : 'PENDING',
     }));
 
-    return NextResponse.json({ guests }, { status: 200 });
+    return NextResponse.json({ guests: normalizedGuests }, { status: 200 });
   } catch (error: unknown) {
     console.error('[GET /api/guests] Internal error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -79,7 +87,8 @@ export async function POST(request: Request) {
     }
 
     const body = await request.json();
-    const { eventId, guestName, email, guestLimit } = createGuestSchema.parse(body);
+    const { eventId, guestName, email, tableId } = createGuestSchema.parse(body);
+    // MVP: Companion functionality disabled - guestLimit removed from destructuring
 
     // Verify that the event belongs to the current user
     const event = await prisma.event.findFirst({
@@ -91,6 +100,22 @@ export async function POST(request: Request) {
 
     if (!event) {
       return NextResponse.json({ error: 'Event not found or unauthorized' }, { status: 404 });
+    }
+
+    // MVP: If tableId is provided, verify it belongs to the same event and has capacity
+    if (tableId) {
+      const table = await prisma.table.findFirst({
+        where: { id: tableId, eventId },
+        include: { _count: { select: { guests: true } } },
+      });
+
+      if (!table) {
+        return NextResponse.json({ error: 'Table not found' }, { status: 404 });
+      }
+
+      if (table._count.guests >= table.capacity) {
+        return NextResponse.json({ error: `Table ${table.number} is full` }, { status: 400 });
+      }
     }
 
     // Generate unique invite ID for QR code
@@ -106,13 +131,22 @@ export async function POST(request: Request) {
         email: email || null,
         qrCode: rsvpToken,
         eventId,
-        guestLimit, // Add guest limit
+        tableId: tableId || null, // MVP: Table assignment
+        // MVP: Companion functionality disabled - guestLimit removed
+        // guestLimit,
         rsvpStatus: 'pending',
       },
       include: {
         event: {
           select: {
             title: true,
+          },
+        },
+        table: {
+          select: {
+            id: true,
+            number: true,
+            label: true,
           },
         },
       },

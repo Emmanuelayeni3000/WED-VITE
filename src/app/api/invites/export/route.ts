@@ -3,6 +3,19 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
+interface InviteRecord {
+	id: string;
+	guestName: string;
+	email: string | null;
+	guestCount: number | null;
+	rsvpStatus: string | null;
+	sentAt: Date | null;
+	viewedAt: Date | null;
+	rsvpAt: Date | null;
+	tableId: string | null;
+	table: { id: string; number: number; label: string | null } | null;
+}
+
 // GET /api/invites/export?eventId=xxx
 // Returns CSV of invites for the authenticated user's event
 export async function GET(request: NextRequest) {
@@ -30,6 +43,11 @@ export async function GET(request: NextRequest) {
 		const invites = await prisma.invite.findMany({
 			where: { eventId },
 			orderBy: { createdAt: 'asc' },
+			include: {
+				table: {
+					select: { id: true, number: true, label: true }
+				}
+			}
 		});
 
 		// CSV Header
@@ -37,6 +55,7 @@ export async function GET(request: NextRequest) {
 			'invite_id',
 			'guest_name',
 			'email',
+			'table',
 			'guest_count',
 			'rsvp_status',
 			'sent_at',
@@ -53,13 +72,14 @@ export async function GET(request: NextRequest) {
 			return str;
 		};
 
-			const rows = invites.map(inv => {
-				const anyInv = inv as Record<string, unknown>;
-				const guestCount = (typeof anyInv.guestCount === 'number') ? anyInv.guestCount : 1;
+			const rows = invites.map((inv: InviteRecord) => {
+				const guestCount = (typeof inv.guestCount === 'number') ? inv.guestCount : 1;
+				const tableName = inv.table ? (inv.table.label || `Table ${inv.table.number}`) : '';
 				return [
 					inv.id,
 					inv.guestName,
 					inv.email || '',
+					tableName,
 					guestCount,
 					inv.rsvpStatus || 'pending',
 					inv.sentAt ? inv.sentAt.toISOString() : '',

@@ -4,6 +4,13 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { sendEventEmail } from '@/lib/send-event-email';
 
+interface RsvpStatGroup {
+  rsvpStatus: string | null;
+  _count: {
+    rsvpStatus: number;
+  };
+}
+
 // GET /api/invites - Get all invites for user's events
 export async function GET(request: NextRequest) {
   try {
@@ -54,6 +61,13 @@ export async function GET(request: NextRequest) {
             hashtag: true,
           },
         },
+        table: {
+          select: {
+            id: true,
+            number: true,
+            label: true,
+          },
+        },
       },
       orderBy: [
         { createdAt: 'desc' },
@@ -74,9 +88,9 @@ export async function GET(request: NextRequest) {
 
     const statistics = {
       total,
-      accepted: stats.find(s => s.rsvpStatus === 'accepted')?._count.rsvpStatus || 0,
-      declined: stats.find(s => s.rsvpStatus === 'declined')?._count.rsvpStatus || 0,
-      pending: stats.find(s => s.rsvpStatus === 'pending' || !s.rsvpStatus)?._count.rsvpStatus || 0,
+      accepted: stats.find((s: RsvpStatGroup) => s.rsvpStatus === 'accepted')?._count.rsvpStatus || 0,
+      declined: stats.find((s: RsvpStatGroup) => s.rsvpStatus === 'declined')?._count.rsvpStatus || 0,
+      pending: stats.find((s: RsvpStatGroup) => s.rsvpStatus === 'pending' || !s.rsvpStatus)?._count.rsvpStatus || 0,
     };
 
     return NextResponse.json({
@@ -172,6 +186,13 @@ export async function POST(request: NextRequest) {
               to: invite.email, // safe: guarded above
               subject: `You're Invited: ${event.title}`,
               baseUrl: process.env.NEXT_PUBLIC_APP_URL as string,
+              branding: {
+                primary: event.brandPrimary,
+                secondary: event.brandSecondary,
+                accent: event.brandAccent,
+                text: event.brandText,
+                background: event.brandBg,
+              },
               data: {
                 guestName: invite.guestName,
                 eventTitle: event.title,
