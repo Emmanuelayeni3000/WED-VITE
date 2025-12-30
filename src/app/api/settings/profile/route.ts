@@ -24,7 +24,7 @@ export async function GET() {
         id: true,
         email: true,
         name: true,
-        avatarUrl: true,
+        image: true,
         phone: true,
         timezone: true,
         locale: true,
@@ -56,7 +56,7 @@ export async function PUT(req: NextRequest) {
 
     const body = await req.json();
     const parsed = profileSchema.safeParse(body);
-    
+
     if (!parsed.success) {
       return NextResponse.json(
         { error: 'Invalid profile data', details: parsed.error.format() },
@@ -76,7 +76,7 @@ export async function PUT(req: NextRequest) {
         id: true,
         email: true,
         name: true,
-        avatarUrl: true,
+        image: true,
         phone: true,
         timezone: true,
         locale: true,

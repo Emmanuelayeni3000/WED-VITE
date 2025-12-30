@@ -33,12 +33,12 @@ export const authOptions: NextAuthOptions = {
             throw new Error("No account found with this email address");
           }
 
-          const isPasswordValid = await bcrypt.compare(credentials.password, user.password);
+          const isPasswordValid = user.password ? await bcrypt.compare(credentials.password, user.password) : false;
 
           if (!isPasswordValid) {
             throw new Error("Invalid password");
           }
-          
+
           if (!user.emailVerified) {
             throw new Error('Please verify your email address before signing in.');
           }
@@ -72,6 +72,8 @@ export const authOptions: NextAuthOptions = {
           });
         } catch (error) {
           console.error('Error updating email verification status:', error);
+          // Return true even if update fails, so user can still sign in
+          return true;
         }
       }
       return true;
@@ -89,9 +91,10 @@ export const authOptions: NextAuthOptions = {
       if (token && session.user) {
         session.user.id = token.id;
         session.user.name = token.name || '';
-        session.user.emailVerified = token.emailVerified as Date | null; // Expose verification status in session
+        session.user.emailVerified = token.emailVerified as Date | null;
       }
       return session;
     },
   },
+
 };

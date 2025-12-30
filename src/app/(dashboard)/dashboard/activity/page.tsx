@@ -20,7 +20,6 @@ import {
   XCircle, 
   Mail, 
   Clock,
-  Send,
   ChevronLeft,
   ChevronRight,
   Loader2

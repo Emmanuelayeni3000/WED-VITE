@@ -173,7 +173,7 @@ export default function RSVPPage() {
     };
 
     void fetchInvitation();
-  }, [token, reset, setValue]);
+  }, [token, reset, setValue, router]);
 
   // MVP: Companion functionality commented out
   // useEffect(() => {

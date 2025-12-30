@@ -28,7 +28,7 @@ export async function PUT(req: NextRequest) {
 
     const body = await req.json();
     const parsed = passwordSchema.safeParse(body);
-    
+
     if (!parsed.success) {
       return NextResponse.json(
         { error: 'Invalid password data', details: parsed.error.format() },
@@ -49,7 +49,7 @@ export async function PUT(req: NextRequest) {
     }
 
     // Verify current password
-    const isValidPassword = await bcrypt.compare(currentPassword, user.password);
+    const isValidPassword = user.password ? await bcrypt.compare(currentPassword, user.password) : false;
     if (!isValidPassword) {
       return NextResponse.json(
         { error: 'Current password is incorrect' },
