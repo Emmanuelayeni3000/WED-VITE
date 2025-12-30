@@ -11,7 +11,7 @@ import {
   UserX, 
   Clock, 
   Send, 
-  Download,
+  FileText,
   Search
 } from 'lucide-react';
 import { format } from 'date-fns';
@@ -19,6 +19,8 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { toast } from 'sonner';
+import jsPDF from 'jspdf';
+import autoTable from 'jspdf-autotable';
 
 type InviteStatusApi = 'pending' | 'accepted' | 'declined' | 'attending' | 'not-attending' | null;
 
@@ -235,11 +237,28 @@ export default function RSVPManagePage() {
   };
 
   const exportGuestList = () => {
-    const csvContent = [
-      ['Name', 'Email', 'Status', 'Guest Count', 'RSVP Date', 'Event', 'Message'],
-      ...filteredInvites.map((invite) => {
-        const partySize = invite.rsvpStatus === 'accepted' ? 1 + (invite.guestCount ?? 0) : 0;
+    if (filteredInvites.length === 0) {
+      toast.error('No guests to export');
+      return;
+    }
 
+    try {
+      const doc = new jsPDF();
+      
+      // Add title
+      doc.setFontSize(20);
+      doc.setFont('helvetica', 'bold');
+      doc.text(`RSVP List`, 14, 20);
+      
+      // Add export date
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Exported: ${new Date().toLocaleDateString()}`, 14, 28);
+      
+      // Prepare table data
+      const tableData = filteredInvites.map((invite) => {
+        const partySize = invite.rsvpStatus === 'accepted' ? 1 + (invite.guestCount ?? 0) : 0;
+        
         return [
           invite.guestName,
           invite.email,
@@ -249,18 +268,44 @@ export default function RSVPManagePage() {
           invite.event.title,
           invite.message || '',
         ];
-      }),
-    ]
-      .map((row) => row.join(','))
-      .join('\n');
+      });
 
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = window.URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `rsvp-list-${format(new Date(), 'yyyy-MM-dd')}.csv`;
-    a.click();
-    window.URL.revokeObjectURL(url);
+      // Generate table
+      autoTable(doc, {
+        head: [['Name', 'Email', 'Status', 'Guest Count', 'RSVP Date', 'Event', 'Message']],
+        body: tableData,
+        startY: 35,
+        styles: {
+          fontSize: 8,
+          cellPadding: 2,
+        },
+        headStyles: {
+          fillColor: [11, 37, 64], // Brand color (Royal Navy)
+          textColor: [255, 255, 255],
+          fontStyle: 'bold',
+        },
+        alternateRowStyles: {
+          fillColor: [245, 247, 250],
+        },
+        columnStyles: {
+          0: { cellWidth: 25 }, // Name
+          1: { cellWidth: 35 }, // Email
+          2: { cellWidth: 20 }, // Status
+          3: { cellWidth: 15 }, // Count
+          4: { cellWidth: 25 }, // Date
+          5: { cellWidth: 30 }, // Event
+          6: { cellWidth: 'auto' }, // Message
+        },
+      });
+
+      const fileName = `rsvp-list-${format(new Date(), 'yyyy-MM-dd')}.pdf`;
+      doc.save(fileName);
+      
+      toast.success('RSVP list exported as PDF');
+    } catch (e) {
+      console.error('Export error:', e);
+      toast.error('Failed to export PDF');
+    }
   };
 
   const getStatusBadge = (status: 'pending' | 'accepted' | 'declined') => {
@@ -339,8 +384,8 @@ export default function RSVPManagePage() {
             onClick={exportGuestList}
             className="btn-outline-gold font-inter font-medium rounded-lg"
           >
-            <Download className="mr-2 h-4 w-4" />
-            Export List
+            <FileText className="mr-2 h-4 w-4" />
+            Export as PDF
           </Button>
         </div>
       </div>

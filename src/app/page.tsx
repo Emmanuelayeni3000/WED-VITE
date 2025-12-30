@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import Link from 'next/link'
 import Header from '@/components/layout/header'
+import FaqSection from '@/components/home/FaqSection'
 import {
   Mail,
   CalendarCheck,
@@ -169,8 +170,8 @@ export default function LandingPage() {
                     Add Your Guests
                   </h3>
                   <p className="text-sm text-slate-gray">
-                    Import your guest list or add individually. Assign table
-                    seating and send personalized digital invitations.
+                    Add your guests individually. Assign table seating and send
+                    personalized digital invitations.
                   </p>
                 </CardContent>
               </Card>
@@ -610,6 +611,8 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
+
+      <FaqSection />
 
       {/* Call to Action Section */}
       <section className="relative overflow-hidden bg-linear-to-b from-[#ffffff] to-pearl-beige py-20">
