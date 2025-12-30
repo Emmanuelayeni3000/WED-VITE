@@ -65,7 +65,7 @@ export default function Header() {
         <div className="md:hidden">
           {/* hamburger on the right */}
           <Button variant="ghost" size="icon" onClick={() => setIsOffcanvasOpen(true)}>
-            <ChartNoAxesGantt className="h-8 w-8" />
+            <ChartNoAxesGantt className="h-8 w-8 text-royal-navy" />
           </Button>
         </div>
       </nav>
