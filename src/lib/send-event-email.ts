@@ -1,4 +1,4 @@
-import { resend } from './resend';
+import { sendEmail } from './resend';
 import { generateQRCodeDataURL } from './qr-code';
 import { getEmailTemplate, BrandingColors } from './email-templates';
 
@@ -104,8 +104,7 @@ export async function sendEventEmail({ type, to, subject, baseUrl, branding, dat
         const invitationHtml = getEmailTemplate(templateName, templateData, baseUrl, branding);
 
         console.log('🔍 Template contains QR Code:', invitationHtml.includes('[QR Code]') ? 'Not replaced' : 'Replaced');
-        await resend.emails.send({
-          from: `Elivra <${process.env.RESEND_FROM_EMAIL}>`,
+        await sendEmail({
           to: [to],
           subject,
           html: invitationHtml,
@@ -128,8 +127,7 @@ export async function sendEventEmail({ type, to, subject, baseUrl, branding, dat
           'Event Location': data.eventLocation,
           'Response': data.response,
         }, baseUrl, branding);
-        await resend.emails.send({
-          from: `Elivra <${process.env.RESEND_FROM_EMAIL}>`,
+        await sendEmail({
           to: [to],
           subject,
           html: rsvpConfirmationHtml,
@@ -144,8 +142,7 @@ export async function sendEventEmail({ type, to, subject, baseUrl, branding, dat
           'Event Date': data.eventDate,
           'Event Location': data.eventLocation,
         }, baseUrl, branding);
-        await resend.emails.send({
-          from: `Elivra <${process.env.RESEND_FROM_EMAIL}>`,
+        await sendEmail({
           to: [to],
           subject,
           html: reminderHtml,
@@ -161,8 +158,7 @@ export async function sendEventEmail({ type, to, subject, baseUrl, branding, dat
           'Guest Count': data.guestCount ? data.guestCount.toString() : 'N/A',
           'Message': data.message || 'N/A',
         }, baseUrl, branding);
-        await resend.emails.send({
-          from: `Elivra <${process.env.RESEND_FROM_EMAIL}>`,
+        await sendEmail({
           to: [to],
           subject,
           html: rsvpNotificationHtml,
@@ -185,8 +181,7 @@ export async function sendEventEmail({ type, to, subject, baseUrl, branding, dat
         };
 
         const companionHtml = getEmailTemplate('companion-invite', companionTemplateData, baseUrl, branding);
-        await resend.emails.send({
-          from: `Elivra <${process.env.RESEND_FROM_EMAIL}>`,
+        await sendEmail({
           to: [to],
           subject,
           html: companionHtml,

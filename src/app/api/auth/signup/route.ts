@@ -82,25 +82,28 @@ export async function POST(req: Request) {
     });
 
     if (!emailSendResult.success) {
+      // Rollback: delete the user if email sending fails so they can try again
+      await prisma.user.delete({ where: { id: user.id } });
+      console.error('Email sending failed during signup:', emailSendResult.error);
       return NextResponse.json({
-        error: 'Account created, but we could not send the verification email. Please try requesting a new one shortly.',
+        error: 'Could not send verification email. Please try again or contact support if the issue persists.',
       }, { status: 500 });
     }
 
-    return NextResponse.json({ 
+    return NextResponse.json({
       message: 'Account created successfully. Please verify your email to continue.',
     }, { status: 201 });
-    
+
   } catch (error: unknown) {
     console.error('Signup error:', error);
-    
+
     // Handle Prisma-specific errors
     if (error && typeof error === 'object' && 'code' in error) {
       if ((error as { code: string }).code === 'P2002') {
         return NextResponse.json({ error: 'User with this email already exists' }, { status: 409 });
       }
     }
-    
+
     return NextResponse.json({ error: 'An internal server error occurred. Please try again.' }, { status: 500 });
   }
 }

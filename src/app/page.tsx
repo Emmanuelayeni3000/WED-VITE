@@ -750,12 +750,7 @@ export default function LandingPage() {
             <div className="space-y-4">
               <h4 className="font-playfair-display text-xl">Support</h4>
               <nav className="space-y-2">
-                <Link
-                  href="/help"
-                  className="block text-pure-white/75 transition hover:text-gold-foil"
-                >
-                  Help Center
-                </Link>
+
                 <Link
                   href="/contact"
                   className="block text-pure-white/75 transition hover:text-gold-foil"
