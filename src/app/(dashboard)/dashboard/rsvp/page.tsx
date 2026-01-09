@@ -12,8 +12,22 @@ import {
   Clock, 
   Send, 
   FileText,
-  Search
+  Search,
+  Table as TableIcon,
+  AlertTriangle,
+  Edit
 } from 'lucide-react';
+import Link from 'next/link';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { format } from 'date-fns';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -80,6 +94,8 @@ interface Invite {
   rsvpAt?: string;
   message?: string;
   event: Event;
+  tableId?: string | null;
+  eventId: string;
 }
 
 interface RSVPStats {
@@ -108,6 +124,12 @@ export default function RSVPManagePage() {
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [eventFilter, setEventFilter] = useState<string>('all');
   const [events, setEvents] = useState<Event[]>([]);
+
+  // Modal states
+  const [noTableModalOpen, setNoTableModalOpen] = useState(false);
+  const [selectedGuestForModal, setSelectedGuestForModal] = useState<Invite | null>(null);
+  const [eventHasTables, setEventHasTables] = useState(false);
+  const [checkingTables, setCheckingTables] = useState(false);
 
   const filterInvites = useCallback(() => {
     let filtered = invites;
@@ -234,6 +256,27 @@ export default function RSVPManagePage() {
       console.error('Error sending reminder:', error);
       toast.error('Failed to send reminder');
     }
+  };
+
+  const checkEventTables = async (eventId: string) => {
+    try {
+      setCheckingTables(true);
+      const response = await fetch(`/api/tables?eventId=${eventId}`);
+      if (!response.ok) throw new Error('Failed to fetch tables');
+      const data = await response.json();
+      setEventHasTables((data.tables || []).length > 0);
+    } catch (err) {
+      console.error('Error checking tables:', err);
+      setEventHasTables(false);
+    } finally {
+      setCheckingTables(false);
+    }
+  };
+
+  const openNoTableModal = (invite: Invite) => {
+    setSelectedGuestForModal(invite);
+    setNoTableModalOpen(true);
+    checkEventTables(invite.event.id);
   };
 
   const exportGuestList = () => {
@@ -535,14 +578,25 @@ export default function RSVPManagePage() {
                           </Badge>
                         )}
                         {invite.rsvpStatus === 'pending' && (
-                          <Button
-                            size="sm"
-                            onClick={() => sendReminder(invite.id)}
-                            className="btn-outline-gold font-inter text-xs"
-                          >
-                            <Send className="mr-1 h-3 w-3" />
-                            Remind
-                          </Button>
+                          invite.tableId ? (
+                            <Button
+                              size="sm"
+                              onClick={() => sendReminder(invite.id)}
+                              className="btn-outline-gold font-inter text-xs"
+                            >
+                              <Send className="mr-1 h-3 w-3" />
+                              Remind
+                            </Button>
+                          ) : (
+                            <Button
+                              size="sm"
+                              onClick={() => openNoTableModal(invite)}
+                              className="btn-gradient-primary font-inter text-xs"
+                            >
+                              <TableIcon className="mr-1 h-3 w-3" />
+                              Assign Table
+                            </Button>
+                          )
                         )}
                       </div>
                     </div>
@@ -572,6 +626,65 @@ export default function RSVPManagePage() {
           </ScrollArea>
         </CardContent>
       </Card>
+      {/* No Table Assignment Modal */}
+      <AlertDialog open={noTableModalOpen} onOpenChange={setNoTableModalOpen}>
+        <AlertDialogContent className="wedding-elevated-card max-w-[95vw] sm:max-w-md mx-auto p-4 sm:p-6">
+          <AlertDialogHeader className="space-y-3">
+            <div className="mx-auto w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-brand-accent/10 flex items-center justify-center">
+              <AlertTriangle className="h-5 w-5 sm:h-6 sm:w-6 text-brand-accent" />
+            </div>
+            <AlertDialogTitle className="text-center text-brand font-playfair-display text-lg sm:text-xl">
+              No Table Assigned
+            </AlertDialogTitle>
+            <AlertDialogDescription className="text-center text-slate-gray font-inter text-sm sm:text-base">
+              {checkingTables ? (
+                'Checking tables...'
+              ) : eventHasTables ? (
+                <>
+                  <span className="font-medium">{selectedGuestForModal?.guestName}</span> hasn&apos;t been assigned to a
+                  table yet. Please assign a table before confirming their attendance.
+                </>
+              ) : (
+                <>
+                  <span className="font-medium">{selectedGuestForModal?.guestName}</span> cannot be assigned to a table
+                  because no tables have been created for this event yet. Please create
+                  tables first.
+                </>
+              )}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 mt-4">
+            <AlertDialogCancel className="btn-outline-gold w-full sm:w-auto">
+              Cancel
+            </AlertDialogCancel>
+            {checkingTables ? (
+              <Button disabled className="btn-gradient-primary w-full sm:w-auto">
+                Loading...
+              </Button>
+            ) : eventHasTables ? (
+              <AlertDialogAction asChild>
+                <Link
+                  href={`/dashboard/guests/${selectedGuestForModal?.id}/edit`}
+                  className="btn-gradient-primary inline-flex items-center justify-center w-full sm:w-auto"
+                >
+                  <Edit className="mr-2 h-4 w-4" />
+                  Assign Table
+                </Link>
+              </AlertDialogAction>
+            ) : (
+              <AlertDialogAction asChild>
+                <Link
+                  href={`/dashboard/tables?eventId=${selectedGuestForModal?.event.id}`}
+                  className="btn-gradient-primary inline-flex items-center justify-center w-full sm:w-auto"
+                >
+                  <TableIcon className="mr-2 h-4 w-4" />
+                  Create Tables
+                </Link>
+              </AlertDialogAction>
+            )}
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

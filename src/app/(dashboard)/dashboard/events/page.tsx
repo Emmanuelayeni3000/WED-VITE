@@ -11,7 +11,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Calendar, Clock, MapPin, Users, Search, Filter, Trash2, Edit2, Send, Palette } from 'lucide-react';
+import { Calendar, Clock, MapPin, Users, Search, Filter, Trash2, Edit2, Send, Palette, ChevronRight } from 'lucide-react';
 import {
   AlertDialog,
   AlertDialogTrigger,
@@ -28,6 +28,8 @@ import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
 import { toast } from 'sonner';
 import Link from 'next/link';
+import { useTutorial } from '@/components/tutorial';
+import { eventsTutorial } from '@/lib/tutorials';
 
 interface Event {
   id: string;
@@ -50,6 +52,17 @@ export default function EventsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [eventType, setEventType] = useState<EventType>('all');
   const [sendingStatus, setSendingStatus] = useState<{ [key: string]: string }>({});
+  const { startTutorial, hasTutorialCompleted } = useTutorial();
+
+  // Trigger events tutorial after first event is created
+  useEffect(() => {
+    if (!loading && events.length > 0 && !hasTutorialCompleted('events-page')) {
+      const timer = setTimeout(() => {
+        startTutorial(eventsTutorial);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [loading, events.length, hasTutorialCompleted, startTutorial]);
 
   const fetchEvents = async () => {
     try {
@@ -212,7 +225,7 @@ export default function EventsPage() {
               Templates
             </Button>
           </Link>
-          <Link href="/dashboard/events/new" className="flex-1 sm:flex-none">
+          <Link href="/dashboard/events/new" data-tutorial="new-event-btn" className="flex-1 sm:flex-none">
             <Button className="btn-gradient-primary font-inter font-semibold tracking-wide rounded-lg px-6 py-2.5 w-full sm:w-auto">
               <Calendar className="mr-2 h-4 w-4" />
               Create New Event
@@ -243,7 +256,7 @@ export default function EventsPage() {
       </div>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-10">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {[1, 2, 3, 4, 5, 6].map((i) => (
             <Card key={i} className="col-span-1 wedding-elevated-card">
               <CardHeader className="pb-4">
@@ -296,13 +309,16 @@ export default function EventsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
+        <div data-tutorial="events-list" className="grid grid-cols-1 md:grid-cols-2 gap-6 lg:gap-8">
           {filteredEvents.map((event) => (
-            <Card key={event.id} className="col-span-1 wedding-elevated-card group transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5">
+            <Card key={event.id} data-tutorial={filteredEvents.indexOf(event) === 0 ? "event-card-actions" : undefined} className="col-span-1 wedding-elevated-card group transition-all duration-300 hover:shadow-xl hover:-translate-y-0.5">
               <CardHeader>
                 <div className="flex justify-between items-start">
                   <div className="space-y-2">
-                    <CardTitle className="text-xl font-bold text-royal-navy font-playfair-display">{event.title}</CardTitle>
+                    <Link href={`/dashboard/events/${event.id}`} data-tutorial={filteredEvents.indexOf(event) === 0 ? "event-title" : undefined} className="flex items-center gap-1 hover:text-brand-accent transition-colors">
+                      <CardTitle className="text-xl font-bold text-royal-navy font-playfair-display group-hover:text-brand-accent transition-colors">{event.title}</CardTitle>
+                      <ChevronRight className="h-5 w-5 text-brand-accent opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </Link>
                     <Badge variant="outline" className="text-royal-navy border-royal-navy/40 bg-gold-sand/10 backdrop-blur-sm">{event.type || 'Event'}</Badge>
                   </div>
                   <AlertDialog>
@@ -343,13 +359,13 @@ export default function EventsPage() {
                 </div>
                 <div className="flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-3 pt-4 border-t">
                   <div className="flex gap-2">
-                    <Link href={`/dashboard/events/${event.id}/edit`} className="flex-1 sm:flex-none">
+                    <Link href={`/dashboard/events/${event.id}/edit`} data-tutorial={filteredEvents.indexOf(event) === 0 ? "event-edit" : undefined} className="flex-1 sm:flex-none">
                       <Button variant="outline" size="sm" className="btn-outline-gold font-inter text-xs px-3 py-2 h-auto w-full">
                         <Edit2 className="mr-1.5 h-3.5 w-3.5" />
                         Edit
                       </Button>
                     </Link>
-                    <Link href={`/dashboard/events/${event.id}/branding`} className="flex-1 sm:flex-none">
+                    <Link href={`/dashboard/events/${event.id}/branding`} data-tutorial={filteredEvents.indexOf(event) === 0 ? "event-branding" : undefined} className="flex-1 sm:flex-none">
                       <Button variant="outline" size="sm" className="btn-outline-gold font-inter text-xs px-3 py-2 h-auto w-full">
                         <Palette className="mr-1.5 h-3.5 w-3.5" />
                         Branding
@@ -357,7 +373,7 @@ export default function EventsPage() {
                     </Link>
                   </div>
                   {(!event.guests || event.guests.length === 0) ? (
-                    <Link href={`/dashboard/guests?eventId=${event.id}`} className="flex-1 sm:flex-none">
+                    <Link href={`/dashboard/guests/new?eventId=${event.id}`} data-tutorial={filteredEvents.indexOf(event) === 0 ? "event-guests" : undefined} className="flex-1 sm:flex-none">
                       <Button variant="outline" size="sm" className="btn-outline-gold font-inter font-medium text-xs px-4 py-2 h-auto w-full">
                         <Users className="mr-1.5 h-3.5 w-3.5" />
                         Add Guests

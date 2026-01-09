@@ -2,7 +2,15 @@
 
 import { useState, useEffect } from 'react';
 import { useSession } from 'next-auth/react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from '@/components/ui/card'
+import { useTutorial } from '@/components/tutorial'
+import { globalWelcomeTour } from '@/lib/tutorials';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { Progress } from '@/components/ui/progress';
@@ -55,12 +63,24 @@ interface RecentReminder {
 
 export default function DashboardPage() {
   const { data: session } = useSession();
+  const { startTutorial, hasTutorialCompleted } = useTutorial();
   const [events, setEvents] = useState<Event[]>([]);
   const [stats, setStats] = useState<DashboardStats | null>(null);
   const [recentRSVPs, setRecentRSVPs] = useState<RecentRSVP[]>([]);
   const [recentReminders, setRecentReminders] = useState<RecentReminder[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+
+  // Trigger global welcome tour on first visit
+  useEffect(() => {
+    if (!loading && !hasTutorialCompleted('global-welcome')) {
+      // Small delay to ensure DOM is rendered
+      const timer = setTimeout(() => {
+        startTutorial(globalWelcomeTour);
+      }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [loading, hasTutorialCompleted, startTutorial]);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -112,7 +132,7 @@ export default function DashboardPage() {
 
   if (loading) {
     return (
-      <div className="space-y-6 sm:space-y-8 lg:space-y-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+      <div className="section-frame space-y-6 sm:space-y-8 lg:space-y-10">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6">
           <div className="space-y-2 min-w-0">
             <div className="accent-bar-gold">
@@ -157,9 +177,9 @@ export default function DashboardPage() {
   }
 
   return (
-  <div className="space-y-6 sm:space-y-8 lg:space-y-10 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto">
+  <div className="section-frame space-y-6 sm:space-y-8 lg:space-y-10">
       {/* Header Section */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6">
+      <div data-tutorial="dashboard-header" className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 lg:gap-6">
         <div className="space-y-2 min-w-0">
           <div className="accent-bar-gold">
             <h1 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold text-brand font-playfair-display leading-tight tracking-tight">
@@ -170,7 +190,7 @@ export default function DashboardPage() {
             {session?.user?.name ? `Welcome back, ${session.user.name}!` : session?.user?.email ? `Welcome back, ${session.user.email}!` : 'Welcome to your dashboard!'}
           </p>
         </div>
-        <div className="flex flex-col sm:flex-row gap-3 pt-2 shrink-0">
+        <div data-tutorial="quick-actions" className="flex flex-col sm:flex-row gap-3 pt-2 shrink-0">
           <Link href="/dashboard/rsvp" className="w-full sm:w-auto">
             <Button className="btn-outline-gold font-inter font-medium rounded-lg px-4 sm:px-5 py-2.5 w-full sm:w-auto text-sm">
               <Users className="mr-2 h-4 w-4" />
@@ -189,7 +209,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Stats Overview */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
+      <div data-tutorial="stats-cards" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
         <Card className="wedding-elevated-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-br from-white to-pearl-beige/30 min-w-0">
           <CardHeader className="pb-3 px-4 sm:px-6">
             <div className="flex items-center justify-between">
@@ -334,7 +354,7 @@ export default function DashboardPage() {
       </div>
 
       {/* Events Overview */}
-      <Card className="wedding-elevated-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-br from-white to-brand/3">
+      <Card data-tutorial="upcoming-events" className="wedding-elevated-card border-0 shadow-lg hover:shadow-xl transition-all duration-300 bg-gradient-to-br from-white to-brand/3">
         <CardHeader className="border-b border-gray-100 bg-gradient-to-r from-brand/5 to-brand-accent/5 px-4 sm:px-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
@@ -395,7 +415,7 @@ export default function DashboardPage() {
                         Upcoming
                       </Badge>
                       <Button variant="ghost" size="icon" asChild className="hover:bg-brand-accent/10 transition-colors h-8 w-8 shrink-0">
-                        <Link href={`/dashboard/events/${event.id}/edit`}>
+                        <Link href={`/dashboard/events/${event.id}`}>
                           <ChevronRight className="h-4 w-4" />
                         </Link>
                       </Button>

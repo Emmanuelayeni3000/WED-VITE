@@ -96,11 +96,11 @@ export default function TablesPage() {
   const [editingTable, setEditingTable] = useState<EventTable | null>(null)
 
   // Form states
-  const [newTableNumber, setNewTableNumber] = useState<number>(1)
+  const [newTableNumber, setNewTableNumber] = useState<number | ''>(1)
   const [newTableLabel, setNewTableLabel] = useState('')
-  const [newTableCapacity, setNewTableCapacity] = useState<number>(10)
-  const [generateCount, setGenerateCount] = useState<number>(10)
-  const [generateCapacity, setGenerateCapacity] = useState<number>(10)
+  const [newTableCapacity, setNewTableCapacity] = useState<number | ''>(10)
+  const [generateCount, setGenerateCount] = useState<number | ''>(10)
+  const [generateCapacity, setGenerateCapacity] = useState<number | ''>(10)
 
   const fetchEvents = useCallback(async () => {
     try {
@@ -168,9 +168,9 @@ export default function TablesPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           eventId: selectedEventId,
-          number: newTableNumber,
+          number: newTableNumber || 1,
           label: newTableLabel || null,
-          capacity: newTableCapacity,
+          capacity: newTableCapacity || 10,
         }),
       })
 
@@ -194,8 +194,8 @@ export default function TablesPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           eventId: selectedEventId,
-          count: generateCount,
-          capacity: generateCapacity,
+          count: generateCount || 10,
+          capacity: generateCapacity || 10,
         }),
       })
 
@@ -377,9 +377,10 @@ export default function TablesPage() {
                     min={1}
                     max={100}
                     value={generateCount}
-                    onChange={e =>
-                      setGenerateCount(parseInt(e.target.value) || 1)
-                    }
+                    onChange={e => {
+                      const val = e.target.value
+                      setGenerateCount(val === '' ? '' : parseInt(val) || '')
+                    }}
                     className="input-elevated"
                   />
                 </div>
@@ -391,9 +392,10 @@ export default function TablesPage() {
                     min={1}
                     max={50}
                     value={generateCapacity}
-                    onChange={e =>
-                      setGenerateCapacity(parseInt(e.target.value) || 10)
-                    }
+                    onChange={e => {
+                      const val = e.target.value
+                      setGenerateCapacity(val === '' ? '' : parseInt(val) || '')
+                    }}
                     className="input-elevated"
                   />
                 </div>
@@ -447,9 +449,10 @@ export default function TablesPage() {
                     type="number"
                     min={1}
                     value={newTableNumber}
-                    onChange={e =>
-                      setNewTableNumber(parseInt(e.target.value) || 1)
-                    }
+                    onChange={e => {
+                      const val = e.target.value
+                      setNewTableNumber(val === '' ? '' : parseInt(val) || '')
+                    }}
                     className="h-12 text-base border-brand/20 focus:border-brand focus:ring-brand/20"
                   />
                 </div>
@@ -475,9 +478,10 @@ export default function TablesPage() {
                     min={1}
                     max={50}
                     value={newTableCapacity}
-                    onChange={e =>
-                      setNewTableCapacity(parseInt(e.target.value) || 10)
-                    }
+                    onChange={e => {
+                      const val = e.target.value
+                      setNewTableCapacity(val === '' ? '' : parseInt(val) || '')
+                    }}
                     className="h-12 text-base border-brand/20 focus:border-brand focus:ring-brand/20"
                   />
                 </div>
@@ -754,12 +758,18 @@ export default function TablesPage() {
                   type="number"
                   min={1}
                   value={editingTable.number}
-                  onChange={e =>
+                  onChange={e => {
+                    const val = e.target.value
                     setEditingTable({
                       ...editingTable,
-                      number: parseInt(e.target.value) || 1,
+                      number: val === '' ? ('' as unknown as number) : parseInt(val) || ('' as unknown as number),
                     })
-                  }
+                  }}
+                  onBlur={e => {
+                    if (!e.target.value || parseInt(e.target.value) < 1) {
+                      setEditingTable({ ...editingTable, number: 1 })
+                    }
+                  }}
                   className="input-elevated"
                 />
               </div>
@@ -788,15 +798,19 @@ export default function TablesPage() {
                   min={editingTable.seatedCount || 1}
                   max={50}
                   value={editingTable.capacity}
-                  onChange={e =>
+                  onChange={e => {
+                    const val = e.target.value
                     setEditingTable({
                       ...editingTable,
-                      capacity:
-                        parseInt(e.target.value) ||
-                        editingTable.seatedCount ||
-                        1,
+                      capacity: val === '' ? ('' as unknown as number) : parseInt(val) || ('' as unknown as number),
                     })
-                  }
+                  }}
+                  onBlur={e => {
+                    const minCapacity = editingTable.seatedCount || 1
+                    if (!e.target.value || parseInt(e.target.value) < minCapacity) {
+                      setEditingTable({ ...editingTable, capacity: minCapacity })
+                    }
+                  }}
                   className="input-elevated"
                 />
               </div>

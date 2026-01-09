@@ -181,7 +181,7 @@ body {
   max-width: 80rem;
   margin-inline: auto;
   width: 100%;
-  padding-inline: clamp(1rem, 2vw, 2.25rem);
+  padding-inline: clamp(0.25rem, 3vw, 2.25rem);
 }
 
 /* Animated fade / rise */

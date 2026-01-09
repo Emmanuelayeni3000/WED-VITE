@@ -102,7 +102,7 @@ export default function CreateEventPage() {
   };
 
   return (
-    <div className="section-frame py-6 sm:py-8 animate-fade-up-soft px-4 sm:px-6">
+    <div className="section-frame py-6 sm:py-8 animate-fade-up-soft">
       <Card className="max-w-4xl mx-auto wedding-elevated-card">
         <CardHeader className="p-4 sm:p-6">
           <div className="accent-bar-gold mb-2">

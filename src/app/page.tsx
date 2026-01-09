@@ -54,13 +54,13 @@ export default function LandingPage() {
                 digital invitations
               </p>
               <h1 className="font-playfair-display text-[2.6rem] font-bold leading-tight text-royal-navy sm:text-5xl lg:text-6xl xl:text-7xl">
-                Craft the perfect invite for life&apos;s most{' '}
+                <span className="text-gold-foil">Elivra</span> — Craft the perfect invite for life&apos;s most{' '}
                 <span className="text-gold-foil font-great-vibes">
                   elegant moments
                 </span>
               </h1>
             </div>
-            <p className="max-w-2xl text-base leading-relaxed text-pure-white sm:text-lg lg:text-xl">
+            <p className="max-w-2xl text-base leading-relaxed text-royal-navy sm:text-lg lg:text-xl">
               Create stunning digital invitations, manage RSVPs effortlessly,
               organize table seating, and deliver memorable guest experiences —
               all from one elegant platform.
@@ -88,7 +88,7 @@ export default function LandingPage() {
           </div>
 
           <div className="flex flex-1 flex-col items-center gap-4 rounded-3xl bg-white/10 p-6 backdrop-blur-sm lg:max-w-sm">
-            <p className="font-inter text-sm uppercase tracking-[0.4em] text-pure-white">
+            <p className="font-inter text-sm uppercase tracking-[0.4em] text-royal-navy">
               Trusted by planners
             </p>
             <div className="grid w-full grid-cols-2 gap-4 text-left text-royal-navy">

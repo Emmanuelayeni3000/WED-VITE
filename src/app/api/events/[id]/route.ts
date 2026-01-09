@@ -25,6 +25,13 @@ export async function GET(request: Request, { params }: { params: Promise<{ id: 
     const { id } = await params;
     const event = await prisma.event.findUnique({
       where: { id },
+      include: {
+        invites: {
+          include: {
+            table: true,
+          },
+        },
+      },
     });
 
     if (!event) {

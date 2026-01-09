@@ -111,7 +111,7 @@ export default function ActivityPage() {
   };
 
   return (
-    <div className="space-y-6 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto py-8">
+    <div className="section-frame space-y-6 py-8">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
@@ -148,7 +148,7 @@ export default function ActivityPage() {
 
       {/* Activity List */}
       <Card className="wedding-elevated-card border-0 shadow-lg bg-gradient-to-br from-white to-pearl-beige/30">
-        <CardHeader className="border-b border-brand/10 bg-gradient-to-r from-brand/5 to-brand-accent/5">
+        <CardHeader className="border-b border-brand/10 bg-gradient-to-r from-brand/5 to-brand-accent/5 p-4 sm:p-6">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-brand/10 rounded-lg">
               <Activity className="h-5 w-5 text-brand" />
@@ -184,24 +184,24 @@ export default function ActivityPage() {
                   return (
                     <div
                       key={activity.id}
-                      className="flex items-start gap-4 p-5 hover:bg-brand/5 transition-colors"
+                      className="flex items-start gap-3 sm:gap-4 p-3 sm:p-5 hover:bg-brand/5 transition-colors"
                     >
                       <div className={`p-2.5 rounded-xl ${config.bgColor} shrink-0`}>
                         <IconComponent className={`h-5 w-5 ${config.iconColor}`} />
                       </div>
                       <div className="flex-1 min-w-0">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="font-semibold text-brand">{activity.title}</p>
-                            <p className="text-sm text-slate-gray mt-0.5">{activity.description}</p>
-                            <div className="flex items-center gap-2 mt-2">
-                              <Badge variant="secondary" className="text-xs bg-brand/5 text-brand border-brand/10">
+                        <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2 sm:gap-3">
+                          <div className="space-y-1">
+                            <p className="font-semibold text-brand text-sm sm:text-base">{activity.title}</p>
+                            <p className="text-sm text-slate-gray leading-relaxed">{activity.description}</p>
+                            <div className="flex flex-wrap items-center gap-2 pt-1">
+                              <Badge variant="secondary" className="text-xs bg-brand/5 text-brand border-brand/10 whitespace-nowrap">
                                 {activity.eventTitle}
                               </Badge>
                               {activity.status && (
                                 <Badge 
                                   variant="secondary" 
-                                  className={`text-xs ${
+                                  className={`text-xs whitespace-nowrap ${
                                     activity.status === 'accepted' 
                                       ? 'bg-green-100 text-green-700' 
                                       : activity.status === 'declined' 
@@ -214,7 +214,7 @@ export default function ActivityPage() {
                               )}
                             </div>
                           </div>
-                          <div className="flex items-center gap-1.5 text-xs text-slate-gray shrink-0">
+                          <div className="flex items-center gap-1.5 text-xs text-slate-gray shrink-0 mt-1 sm:mt-0">
                             <Clock className="h-3.5 w-3.5" />
                             <span>{format(new Date(activity.createdAt), 'MMM d, h:mm a')}</span>
                           </div>

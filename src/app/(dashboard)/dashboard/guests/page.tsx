@@ -39,6 +39,7 @@ import {
   Mail,
   AlertTriangle,
   Calendar,
+  TableIcon,
 } from 'lucide-react'
 import {
   Select,
@@ -75,6 +76,8 @@ export default function GuestsPage() {
   const [noTableModalOpen, setNoTableModalOpen] = useState(false)
   const [selectedGuestForModal, setSelectedGuestForModal] =
     useState<Guest | null>(null)
+  const [eventHasTables, setEventHasTables] = useState(false)
+  const [checkingTables, setCheckingTables] = useState(false)
 
   useEffect(() => {
     fetchGuests()
@@ -128,6 +131,27 @@ export default function GuestsPage() {
     } catch (err) {
       console.error('Error fetching events:', err)
     }
+  }
+
+  const checkEventTables = async (eventId: string) => {
+    try {
+      setCheckingTables(true)
+      const response = await fetch(`/api/tables?eventId=${eventId}`)
+      if (!response.ok) throw new Error('Failed to fetch tables')
+      const data = await response.json()
+      setEventHasTables((data.tables || []).length > 0)
+    } catch (err) {
+      console.error('Error checking tables:', err)
+      setEventHasTables(false)
+    } finally {
+      setCheckingTables(false)
+    }
+  }
+
+  const openNoTableModal = (guest: Guest) => {
+    setSelectedGuestForModal(guest)
+    setNoTableModalOpen(true)
+    checkEventTables(guest.eventId)
   }
 
   const handleDelete = async (guestId: string) => {
@@ -351,8 +375,7 @@ export default function GuestsPage() {
                             size="icon"
                             onClick={() => {
                               if (!guest.tableId) {
-                                setSelectedGuestForModal(guest)
-                                setNoTableModalOpen(true)
+                                openNoTableModal(guest)
                               } else {
                                 handleResendInvite(guest.id)
                               }
@@ -400,32 +423,61 @@ export default function GuestsPage() {
 
       {/* No Table Assignment Modal */}
       <AlertDialog open={noTableModalOpen} onOpenChange={setNoTableModalOpen}>
-        <AlertDialogContent className="wedding-elevated-card">
-          <AlertDialogHeader>
-            <div className="mx-auto w-12 h-12 rounded-full bg-brand-accent/10 flex items-center justify-center mb-2">
-              <AlertTriangle className="h-6 w-6 text-brand-accent" />
+        <AlertDialogContent className="wedding-elevated-card max-w-[95vw] sm:max-w-md mx-auto p-4 sm:p-6">
+          <AlertDialogHeader className="space-y-3">
+            <div className="mx-auto w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-brand-accent/10 flex items-center justify-center">
+              <AlertTriangle className="h-5 w-5 sm:h-6 sm:w-6 text-brand-accent" />
             </div>
-            <AlertDialogTitle className="text-center text-brand font-playfair-display">
+            <AlertDialogTitle className="text-center text-brand font-playfair-display text-lg sm:text-xl">
               No Table Assigned
             </AlertDialogTitle>
-            <AlertDialogDescription className="text-center text-slate-gray font-inter">
-              {selectedGuestForModal?.guestName} hasn&apos;t been assigned to a
-              table yet. Please assign a table before sending the invitation so
-              they know where to sit.
+            <AlertDialogDescription className="text-center text-slate-gray font-inter text-sm sm:text-base">
+              {checkingTables ? (
+                'Checking tables...'
+              ) : eventHasTables ? (
+                <>
+                  <span className="font-medium">{selectedGuestForModal?.guestName}</span> hasn&apos;t been assigned to a
+                  table yet. Please assign a table before sending the invitation so
+                  they know where to sit.
+                </>
+              ) : (
+                <>
+                  <span className="font-medium">{selectedGuestForModal?.guestName}</span> cannot be assigned to a table
+                  because no tables have been created for this event yet. Please create
+                  tables first.
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
-          <AlertDialogFooter className="flex-col sm:flex-row gap-2">
-            <AlertDialogCancel className="btn-outline-gold">
+          <AlertDialogFooter className="flex flex-col-reverse sm:flex-row gap-2 sm:gap-3 mt-4">
+            <AlertDialogCancel className="btn-outline-gold w-full sm:w-auto">
               Cancel
             </AlertDialogCancel>
-            <AlertDialogAction asChild>
-              <Link
-                href={`/dashboard/guests/${selectedGuestForModal?.id}/edit`}
-                className="btn-gradient-primary inline-flex items-center justify-center"
-              >
-                Assign Table
-              </Link>
-            </AlertDialogAction>
+            {checkingTables ? (
+              <Button disabled className="btn-gradient-primary w-full sm:w-auto">
+                Loading...
+              </Button>
+            ) : eventHasTables ? (
+              <AlertDialogAction asChild>
+                <Link
+                  href={`/dashboard/guests/${selectedGuestForModal?.id}/edit`}
+                  className="btn-gradient-primary inline-flex items-center justify-center w-full sm:w-auto"
+                >
+                  <Edit className="mr-2 h-4 w-4" />
+                  Assign Table
+                </Link>
+              </AlertDialogAction>
+            ) : (
+              <AlertDialogAction asChild>
+                <Link
+                  href={`/dashboard/tables?eventId=${selectedGuestForModal?.eventId}`}
+                  className="btn-gradient-primary inline-flex items-center justify-center w-full sm:w-auto"
+                >
+                  <TableIcon className="mr-2 h-4 w-4" />
+                  Create Tables
+                </Link>
+              </AlertDialogAction>
+            )}
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -64,6 +64,9 @@ type AddGuestFormValues = z.infer<typeof addGuestSchema>
 
 export default function AddGuestPage() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const preselectedEventId = searchParams.get('eventId') || ''
+  
   const [events, setEvents] = useState<Event[]>([])
   const [tables, setTables] = useState<EventTable[]>([])
   const [loading, setLoading] = useState(true)
@@ -74,7 +77,7 @@ export default function AddGuestPage() {
     defaultValues: {
       guestName: '',
       email: '',
-      eventId: '',
+      eventId: preselectedEventId,
       tableId: '',
       // MVP: Companion functionality disabled
       // guestLimit: 1,
@@ -357,10 +360,17 @@ export default function AddGuestPage() {
                     <Select
                       onValueChange={field.onChange}
                       value={field.value || ''}
+                      disabled={!selectedEventId}
                     >
                       <FormControl>
                         <SelectTrigger className="input-elevated h-12">
-                          <SelectValue placeholder="Select a table (optional)" />
+                          <SelectValue placeholder={
+                            !selectedEventId 
+                              ? "Select an event first" 
+                              : tables.length === 0 
+                                ? "Unassigned (no tables created)" 
+                                : "Select a table (optional)"
+                          } />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -382,13 +392,24 @@ export default function AddGuestPage() {
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormDescription className="text-slate-gray font-inter">
-                      {tables.length === 0
-                        ? selectedEventId
-                          ? 'No tables created for this event yet'
-                          : 'Select an event first to see available tables'
-                        : 'Assign this guest to a table for seating arrangement'}
-                    </FormDescription>
+                    {tables.length === 0 && selectedEventId ? (
+                      <FormDescription className="text-amber-600 font-inter flex items-center gap-1">
+                        No tables created yet.{' '}
+                        <Link 
+                          href={`/dashboard/tables?eventId=${selectedEventId}`}
+                          className="underline hover:text-amber-700 font-medium"
+                        >
+                          Create tables now
+                        </Link>{' '}
+                        to assign guests to seats.
+                      </FormDescription>
+                    ) : (
+                      <FormDescription className="text-slate-gray font-inter">
+                        {!selectedEventId
+                          ? 'Select an event first to see available tables'
+                          : 'Assign this guest to a table for seating arrangement'}
+                      </FormDescription>
+                    )}
                     <FormMessage />
                   </FormItem>
                 )}

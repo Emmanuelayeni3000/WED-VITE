@@ -1,4 +1,4 @@
-import { Resend } from 'resend';
+import nodemailer from 'nodemailer';
 
 interface SendEmailOptions {
   to: string | string[];
@@ -9,65 +9,67 @@ interface SendEmailOptions {
     filename: string;
     content: Buffer | string;
     contentId?: string;
+    cid?: string;
   }[];
 }
 
 /**
- * Get a fresh Resend instance.
- * We create this per-request to ensure we always use the current API key,
- * which is important in serverless environments where modules may be cached.
+ * Get a configured Nodemailer transporter.
+ * Uses SMTP credentials from environment variables.
  */
-const getResendClient = () => {
-  const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey || apiKey === 're_placeholder_key_for_build') {
-    throw new Error('RESEND_API_KEY is not defined in environment variables.');
+const getTransporter = () => {
+  const host = process.env.SMTP_HOST;
+  const port = parseInt(process.env.SMTP_PORT || '587');
+  const user = process.env.SMTP_USER;
+  const pass = process.env.SMTP_PASS;
+
+  if (!host || !user || !pass) {
+    throw new Error('SMTP configuration is incomplete. Please set SMTP_HOST, SMTP_USER, and SMTP_PASS environment variables.');
   }
-  return new Resend(apiKey);
+
+  return nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465, // Use SSL for port 465, TLS for others
+    auth: {
+      user,
+      pass,
+    },
+  });
 };
 
-export const sendEmail = async ({ to, subject, html, from = process.env.RESEND_FROM_EMAIL, attachments }: SendEmailOptions) => {
-  if (!from) {
-    throw new Error('RESEND_FROM_EMAIL is not defined in environment variables.');
+export const sendEmail = async ({ to, subject, html, from, attachments }: SendEmailOptions) => {
+  const fromEmail = from || process.env.SMTP_FROM || process.env.SMTP_USER;
+
+  if (!fromEmail) {
+    throw new Error('SMTP_FROM or SMTP_USER is not defined in environment variables.');
   }
 
   try {
-    const resend = getResendClient();
+    const transporter = getTransporter();
 
     console.log('Attempting to send email to:', Array.isArray(to) ? to.join(', ') : to);
-    console.log('From:', from);
+    console.log('From:', fromEmail);
 
-    interface EmailPayload {
-      from: string;
-      to: string[];
-      subject: string;
-      html: string;
-      attachments?: {
-        filename: string;
-        content: Buffer | string;
-        contentId?: string;
-      }[];
-    }
+    // Transform attachments to Nodemailer format
+    const nodemailerAttachments = attachments?.map(att => ({
+      filename: att.filename,
+      content: att.content,
+      cid: att.contentId || att.cid, // Content-ID for inline images
+    }));
 
-    const payload: EmailPayload = {
-      from: `Elivra <${from}>`,
+    const mailOptions = {
+      from: `Elivra <${fromEmail}>`,
       to: Array.isArray(to) ? to : [to],
       subject,
       html,
+      attachments: nodemailerAttachments,
     };
 
-    if (attachments) {
-      payload.attachments = attachments;
-    }
+    const info = await transporter.sendMail(mailOptions);
 
-    const { data, error } = await resend.emails.send(payload);
-
-    if (error) {
-      console.error('Resend API error:', JSON.stringify(error, null, 2));
-      return { success: false, error: error.message };
-    }
-
-    console.log('Email sent successfully, ID:', data?.id);
-    return { success: true, data };
+    console.log('Email sent successfully, Message ID:', info.messageId);
+    return { success: true, data: { id: info.messageId } };
   } catch (error: unknown) {
     const errorMessage = error instanceof Error ? error.message : 'An unexpected error occurred while sending email.';
     console.error('Send email exception:', errorMessage);

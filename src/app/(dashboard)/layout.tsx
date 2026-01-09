@@ -31,6 +31,7 @@ import {
   CollapsibleContent,
   CollapsibleTrigger,
 } from '@/components/ui/collapsible'
+import { TutorialProvider, TutorialOverlay } from '@/components/tutorial'
 
 export default function DashboardLayout({
   children,
@@ -81,8 +82,8 @@ export default function DashboardLayout({
     { label: 'Dashboard', href: '/dashboard' },
     { label: 'Events', href: '/dashboard/events' },
     { label: 'Guests', href: '/dashboard/guests' },
-    { label: 'Invitations', href: '/dashboard/invitations' },
     { label: 'Tables', href: '/dashboard/tables' },
+    { label: 'Invitations', href: '/dashboard/invitations' },
   ]
 
   const settingsItems = [
@@ -101,7 +102,7 @@ export default function DashboardLayout({
   ]
 
   const renderNav = (closeMobile?: () => void) => (
-    <ul className="space-y-1 font-inter">
+    <ul className="space-y-1 font-inter" data-tutorial="sidebar-nav">
       {navItems.map(item => {
         const active =
           pathname === item.href ||
@@ -165,6 +166,7 @@ export default function DashboardLayout({
   )
 
   return (
+    <TutorialProvider>
     <div className="h-screen w-full bg-white flex relative overflow-hidden">
       {/* Mobile/Tablet Header */}
       <header className="md:hidden fixed top-0 left-0 right-0 z-50 bg-white border-b border-royal-navy/10 shadow-sm">
@@ -190,6 +192,7 @@ export default function DashboardLayout({
           <button
             type="button"
             aria-label="Open navigation menu"
+            data-tutorial="mobile-menu"
             className="inline-flex items-center gap-2 px-3 py-2 rounded-md bg-royal-navy/5 text-royal-navy hover:bg-royal-navy/10 focus:outline-none focus:ring-2 focus:ring-royal-navy/40 transition-colors"
             onClick={() => setMobileOpen(true)}
           >
@@ -341,6 +344,10 @@ export default function DashboardLayout({
           {children}
         </div>
       </main>
+      
+      {/* Tutorial Overlay */}
+      <TutorialOverlay />
     </div>
+    </TutorialProvider>
   )
 }
